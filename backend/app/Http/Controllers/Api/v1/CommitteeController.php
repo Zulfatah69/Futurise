@@ -162,9 +162,9 @@ class CommitteeController extends Controller
         }
 
         $validated = $request->validate([
-            'divisi_id'         => ['nullable', 'exists:divisi_panitia,id'],
+            'divisi_id'         => ['nullable', Rule::exists('divisi_panitia', 'id')->where('festival_id', $festival->id)],
             'jabatan'           => ['required', Rule::in(['ketua', 'wakil_ketua', 'sekretaris', 'bendahara', 'koordinator', 'anggota', 'relawan'])],
-            'atasan_id'         => ['nullable', 'exists:panitia_festival,id'],
+            'atasan_id'         => ['nullable', Rule::exists('panitia_festival', 'id')->where('festival_id', $festival->id)],
             'status'            => ['nullable', Rule::in(['mendaftar', 'diterima', 'aktif', 'nonaktif', 'ditolak', 'mundur'])],
             'tanggal_bergabung' => ['nullable', 'date'],
             'tanggal_selesai'   => ['nullable', 'date', 'after_or_equal:tanggal_bergabung'],
@@ -187,9 +187,13 @@ class CommitteeController extends Controller
         }
 
         $validated = $request->validate([
-            'divisi_id'         => ['nullable', 'exists:divisi_panitia,id'],
+            'divisi_id'         => ['nullable', Rule::exists('divisi_panitia', 'id')->where('festival_id', $assignment->festival_id)],
             'jabatan'           => ['sometimes', Rule::in(['ketua', 'wakil_ketua', 'sekretaris', 'bendahara', 'koordinator', 'anggota', 'relawan'])],
-            'atasan_id'         => ['nullable', 'exists:panitia_festival,id'],
+            'atasan_id'         => [
+                'nullable',
+                Rule::exists('panitia_festival', 'id')->where('festival_id', $assignment->festival_id),
+                Rule::notIn([$assignment->id]),
+            ],
             'status'            => ['sometimes', Rule::in(['mendaftar', 'diterima', 'aktif', 'nonaktif', 'ditolak', 'mundur'])],
             'tanggal_selesai'   => ['nullable', 'date'],
             'sertifikat_file'   => ['nullable', 'string', 'max:255'],

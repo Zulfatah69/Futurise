@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Mail\CurationStatusMail;
+use App\Models\Festival;
 use App\Models\Karya;
 use App\Models\KaryaVersi;
 use App\Models\Peserta;
@@ -19,6 +20,9 @@ class KaryaService
      */
     public function assertInstitutionQuotaAvailable(int $festivalId, Peserta $peserta): void
     {
+        // Kunci baris festival saat transaksi agar permintaan paralel tidak melampaui kuota 2 karya/kampus.
+        Festival::query()->whereKey($festivalId)->lockForUpdate()->first();
+
         $normalizedInstitution = mb_strtolower(trim((string) $peserta->institusi));
 
         if ($normalizedInstitution !== '' && in_array($peserta->jenis_peserta, ['mahasiswa', 'siswa', 'siswa_smk', 'pic'], true)) {
@@ -49,6 +53,55 @@ class KaryaService
             throw ValidationException::withMessages([
                 'judul' => ['Batas maksimal 2 karya usulan per peserta pada edisi festival ini telah tercapai.'],
             ]);
+        }
+    }
+
+    /**
+     * Memastikan perubahan institusi/kategori peserta tidak melampaui batas 2 karya aktif
+     * pada institusi tujuan untuk setiap festival di mana peserta memiliki karya aktif.
+     */
+    public function assertInstitutionQuotaAvailableForTransfer(
+        Peserta $peserta,
+        string $newInstitution,
+        ?string $newJenisPeserta = null
+    ): void {
+        $effectiveJenis = $newJenisPeserta ?? $peserta->jenis_peserta;
+        $oldInst = mb_strtolower(trim((string) $peserta->institusi));
+        $targetInst = mb_strtolower(trim($newInstitution));
+
+        if ($targetInst === '' || ! in_array($effectiveJenis, ['mahasiswa', 'siswa', 'siswa_smk', 'pic'], true)) {
+            return;
+        }
+
+        $wasInstitutionScoped = $oldInst !== '' && in_array($peserta->jenis_peserta, ['mahasiswa', 'siswa', 'siswa_smk', 'pic'], true);
+        if ($wasInstitutionScoped && $oldInst === $targetInst) {
+            return;
+        }
+
+        $festivalWorkCounts = Karya::query()
+            ->where('peserta_id', $peserta->id)
+            ->where('status', '!=', 'tidak_lolos')
+            ->selectRaw('festival_id, COUNT(*) as total')
+            ->groupBy('festival_id')
+            ->pluck('total', 'festival_id');
+
+        foreach ($festivalWorkCounts as $festivalId => $ownActiveCount) {
+            Festival::query()->whereKey((int) $festivalId)->lockForUpdate()->first();
+
+            $targetActiveCount = Karya::query()
+                ->where('festival_id', (int) $festivalId)
+                ->where('peserta_id', '!=', $peserta->id)
+                ->where('status', '!=', 'tidak_lolos')
+                ->whereHas('submitter', function ($query) use ($targetInst) {
+                    $query->whereRaw('LOWER(TRIM(institusi)) = ?', [$targetInst]);
+                })
+                ->count();
+
+            if (($targetActiveCount + (int) $ownActiveCount) > self::MAX_WORKS_PER_INSTITUTION) {
+                throw ValidationException::withMessages([
+                    'institusi' => ['Institusi tujuan sudah mencapai batas maksimal 2 karya usulan untuk festival terkait.'],
+                ]);
+            }
         }
     }
 

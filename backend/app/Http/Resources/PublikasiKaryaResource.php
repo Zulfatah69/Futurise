@@ -57,13 +57,16 @@ class PublikasiKaryaResource extends JsonResource
                     'url_demo'             => $this->karya->url_demo,
                     'status'               => $this->karya->status,
                     'skor_akhir'           => $this->karya->skor_akhir,
-                    'submitter'            => $this->whenLoaded('karya.submitter', function () {
-                        return [
-                            'id'           => $this->karya->submitter?->id,
-                            'nama_lengkap' => $this->karya->submitter?->nama_lengkap,
-                            'institusi'    => $this->karya->submitter?->institusi,
-                        ];
-                    }),
+                    'submitter'            => $this->when(
+                        $this->karya->relationLoaded('submitter'),
+                        function () {
+                            return [
+                                'id'           => $this->karya->submitter?->id,
+                                'nama_lengkap' => $this->karya->submitter?->nama_lengkap,
+                                'institusi'    => $this->karya->submitter?->institusi,
+                            ];
+                        }
+                    ),
                     // Hanya tampilkan nama & peran tim ke publik (tanpa email/telepon/identitas pribadi)
                     'tim'                  => $this->when(
                         $this->karya->relationLoaded('anggotaTims') || $this->karya->relationLoaded('pesertas'),
@@ -87,15 +90,18 @@ class PublikasiKaryaResource extends JsonResource
                             return $leaders->concat($members)->values();
                         }
                     ),
-                    'files'                => $this->whenLoaded('karya.files', function () {
-                        return $this->karya->files->map(fn ($f) => [
-                            'id'            => $f->id,
-                            'jenis'         => $f->jenis,
-                            'nama_asli'     => $f->nama_asli,
-                            'path'          => $f->path,
-                            'url_eksternal' => $f->url_eksternal,
-                        ]);
-                    }),
+                    'files'                => $this->when(
+                        $this->karya->relationLoaded('files'),
+                        function () {
+                            return $this->karya->files->map(fn ($f) => [
+                                'id'            => $f->id,
+                                'jenis'         => $f->jenis,
+                                'nama_asli'     => $f->nama_asli,
+                                'path'          => $f->path,
+                                'url_eksternal' => $f->url_eksternal,
+                            ])->values();
+                        }
+                    ),
                 ];
             }),
             'logs'              => PublikasiLogResource::collection($this->whenLoaded('logs')),

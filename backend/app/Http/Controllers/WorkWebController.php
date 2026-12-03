@@ -307,6 +307,11 @@ class WorkWebController extends Controller
         $peserta = $user->peserta()->first();
         $karya = $this->findAccessibleWork($user, $id);
 
+        if (! in_array($karya->status, ['draft', 'perlu_revisi'], true)) {
+            return $this->redirectToDashboard($request)
+                ->with('error', 'Berkas lampiran hanya dapat diunggah saat karya berstatus Draft atau Perlu Revisi.');
+        }
+
         $request->validate([
             'file'       => [
                 'required',

@@ -481,6 +481,10 @@ class WorkController extends Controller
             return $this->jsonResponse(false, 'Anda tidak berwenang mengunggah berkas untuk karya ini.', null, null, 403);
         }
 
+        if (! in_array($karya->status, ['draft', 'perlu_revisi'], true) && ! $request->user()->hasRole('super-admin')) {
+            return $this->jsonResponse(false, 'Berkas karya hanya dapat diunggah saat berstatus draft atau perlu revisi.', null, null, 422);
+        }
+
         $request->validate([
             'file'        => [
                 'required',
@@ -629,13 +633,17 @@ class WorkController extends Controller
             return $this->jsonResponse(false, 'Hanya ketua tim atau PIC kampus yang dapat menambahkan anggota.', null, null, 403);
         }
 
+        if (! in_array($karya->status, ['draft', 'perlu_revisi'], true) && ! $request->user()->hasRole('super-admin')) {
+            return $this->jsonResponse(false, 'Anggota tim hanya dapat ditambahkan saat karya berstatus draft atau perlu revisi.', null, null, 422);
+        }
+
         $validated = $request->validate([
             'nama_lengkap'    => 'required|string|max:100',
             'peran'           => 'nullable|string|max:50',
             'email'           => 'nullable|email|max:100',
             'no_telepon'      => 'nullable|string|max:20',
             'institusi'       => 'nullable|string|max:150',
-            'jenis_peserta'   => ['nullable', 'string', Rule::in(['mahasiswa', 'siswa', 'umum', 'pic'])],
+            'jenis_peserta'   => ['nullable', 'string', Rule::in(['mahasiswa', 'siswa', 'siswa_smk', 'umum', 'pic'])],
             'nomor_identitas' => 'nullable|string|max:30',
         ]);
 
@@ -662,6 +670,10 @@ class WorkController extends Controller
 
         if (! $this->canManageKarya($request, $karya)) {
             return $this->jsonResponse(false, 'Hanya ketua tim atau PIC kampus yang dapat menghapus anggota.', null, null, 403);
+        }
+
+        if (! in_array($karya->status, ['draft', 'perlu_revisi'], true) && ! $request->user()->hasRole('super-admin')) {
+            return $this->jsonResponse(false, 'Anggota tim hanya dapat dihapus saat karya berstatus draft atau perlu revisi.', null, null, 422);
         }
 
         $member = AnggotaTim::where('karya_id', $id)->find($memberId);

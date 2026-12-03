@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Peserta;
 use App\Models\User;
 use App\Rules\ValidParticipantIdentity;
+use App\Services\KaryaService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -14,6 +15,9 @@ use Illuminate\Validation\ValidationException;
 
 class ParticipantController extends Controller
 {
+    public function __construct(
+        protected KaryaService $karyaService
+    ) {}
     private function jsonResponse(bool $success, string $message, mixed $data = null, mixed $meta = null, int $statusCode = 200): JsonResponse
     {
         return response()->json([
@@ -138,7 +142,13 @@ class ParticipantController extends Controller
                 });
         }
 
-        $updated = DB::transaction(function () use ($peserta, $validated) {
+        $updated = DB::transaction(function () use ($peserta, $validated, $effectiveInstitusi, $effectiveJenis) {
+            $this->karyaService->assertInstitutionQuotaAvailableForTransfer(
+                $peserta,
+                (string) $effectiveInstitusi,
+                $effectiveJenis
+            );
+
             $peserta->update($validated);
 
             if ($peserta->user) {

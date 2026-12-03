@@ -209,6 +209,21 @@ class ClientSpecComplianceTest extends TestCase
             'urutan'       => 2,
         ]);
 
+        $karya->files()->create([
+            'jenis'         => 'galeri',
+            'nama_asli'     => 'poster-publik.png',
+            'path'          => 'karya_files/poster-publik.png',
+            'is_publik'     => true,
+            'diunggah_oleh' => $peserta->id,
+        ]);
+        $karya->files()->create([
+            'jenis'         => 'dokumen',
+            'nama_asli'     => 'administrasi-internal.pdf',
+            'path'          => 'karya_files/administrasi-internal.pdf',
+            'is_publik'     => false,
+            'diunggah_oleh' => $peserta->id,
+        ]);
+
         PublikasiKarya::create([
             'karya_id'       => $karya->id,
             'kanal'          => 'website',
@@ -220,10 +235,21 @@ class ClientSpecComplianceTest extends TestCase
             'tanggal_terbit' => now()->subMinute(),
         ]);
 
+        $listRes = $this->getJson('/api/v1/showcase');
+        $listRes->assertOk()
+            ->assertJsonPath('data.0.karya.submitter.institusi', 'Politeknik Negeri Bandung')
+            ->assertJsonCount(1, 'data.0.karya.files')
+            ->assertJsonPath('data.0.karya.files.0.nama_asli', 'poster-publik.png')
+            ->assertJsonMissing(['nama_asli' => 'administrasi-internal.pdf']);
+
         $detailRes = $this->getJson('/api/v1/showcase/asisten-belajar-sibi-ai');
         $detailRes->assertOk()
             ->assertJsonPath('data.karya.masalah', 'Komunikasi layanan publik bagi teman tuli masih terbatas.')
             ->assertJsonPath('data.karya.kebutuhan_kolaborasi', 'Mitra integrasi layanan rumah sakit.')
+            ->assertJsonPath('data.karya.submitter.institusi', 'Politeknik Negeri Bandung')
+            ->assertJsonCount(1, 'data.karya.files')
+            ->assertJsonPath('data.karya.files.0.nama_asli', 'poster-publik.png')
+            ->assertJsonMissing(['nama_asli' => 'administrasi-internal.pdf'])
             ->assertJsonCount(2, 'data.karya.tim')
             ->assertJsonMissing(['email' => 'rahasia.ketua@kampus.ac.id'])
             ->assertJsonMissing(['email' => 'privat.anggota@kampus.ac.id'])

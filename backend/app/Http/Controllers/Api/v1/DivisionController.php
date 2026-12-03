@@ -35,10 +35,14 @@ class DivisionController extends Controller
 
     /**
      * GET /api/v1/festivals/{festival}/divisions
-     * Daftar divisi panitia pada festival.
+     * Daftar divisi panitia pada festival (Admin/Panitia).
      */
-    public function index(Festival $festival): JsonResponse
+    public function index(Request $request, Festival $festival): JsonResponse
     {
+        if (! $this->isAdminOrPanitia($request)) {
+            return $this->jsonResponse(false, 'Akses ditolak. Hanya pengelola yang dapat melihat daftar divisi panitia.', null, null, 403);
+        }
+
         $divisions = $this->panitiaService->listDivisions($festival);
         return $this->jsonResponse(true, 'Daftar divisi festival berhasil dimuat.', $divisions);
     }
@@ -72,10 +76,14 @@ class DivisionController extends Controller
 
     /**
      * GET /api/v1/festivals/{festival}/divisions/{division}
-     * Detail divisi beserta anggota panitia yang ditugaskan.
+     * Detail divisi beserta anggota panitia yang ditugaskan (Admin/Panitia).
      */
-    public function show(Festival $festival, DivisiPanitia $division): JsonResponse
+    public function show(Request $request, Festival $festival, DivisiPanitia $division): JsonResponse
     {
+        if (! $this->isAdminOrPanitia($request)) {
+            return $this->jsonResponse(false, 'Akses ditolak. Hanya pengelola yang dapat melihat detail divisi panitia.', null, null, 403);
+        }
+
         if ($division->festival_id !== $festival->id) {
             return $this->jsonResponse(false, 'Divisi tidak ditemukan pada festival ini.', null, null, 404);
         }

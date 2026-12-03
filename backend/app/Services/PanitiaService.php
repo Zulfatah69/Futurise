@@ -169,12 +169,43 @@ class PanitiaService
     }
 
     /**
-     * Perbarui penugasan panitia festival.
+     * Perbarui penugasan panitia festival dengan validasi divisi lintas festival & kuota anggota.
      */
     public function updateAssignment(PanitiaFestival $assignment, array $data): PanitiaFestival
     {
-        $assignment->update($data);
-        return $assignment->fresh(['panitia', 'divisi', 'atasan']);
+        return DB::transaction(function () use ($assignment, $data) {
+            $targetDivisiId = array_key_exists('divisi_id', $data) ? $data['divisi_id'] : $assignment->divisi_id;
+            $targetStatus = $data['status'] ?? $assignment->status;
+
+            if (! empty($targetDivisiId) && in_array($targetStatus, ['aktif', 'diterima'], true)) {
+                $division = DivisiPanitia::where('festival_id', $assignment->festival_id)
+                    ->lockForUpdate()
+                    ->find($targetDivisiId);
+
+                if (! $division) {
+                    throw ValidationException::withMessages([
+                        'divisi_id' => ['Divisi tidak ditemukan pada edisi festival penugasan ini.'],
+                    ]);
+                }
+
+                if ($division->kuota_anggota !== null) {
+                    $currentCount = PanitiaFestival::where('divisi_id', $division->id)
+                        ->where('id', '!=', $assignment->id)
+                        ->whereIn('status', ['aktif', 'diterima'])
+                        ->count();
+
+                    if ($currentCount >= $division->kuota_anggota) {
+                        throw ValidationException::withMessages([
+                            'divisi_id' => ["Kuota anggota divisi '{$division->nama}' telah penuh ({$division->kuota_anggota} orang)."],
+                        ]);
+                    }
+                }
+            }
+
+            $assignment->update($data);
+
+            return $assignment->fresh(['panitia', 'divisi', 'atasan']);
+        });
     }
 
     /**
@@ -226,6 +257,30 @@ class PanitiaService
         $data['status'] = $data['status'] ?? 'terjadwal';
 
         return PanitiaTugas::create($data);
+    }
+
+    /**
+     * Perbarui penugasan jadwal/shift panitia dengan validasi jam selesai > jam mulai.
+     */
+    public function updateTask(PanitiaTugas $task, array $data): PanitiaTugas
+    {
+        $jamMulai = $data['jam_mulai'] ?? $task->jam_mulai;
+        $jamSelesai = $data['jam_selesai'] ?? $task->jam_selesai;
+
+        if ($jamMulai && $jamSelesai) {
+            $start = Carbon::createFromFormat('H:i', substr((string) $jamMulai, 0, 5));
+            $end = Carbon::createFromFormat('H:i', substr((string) $jamSelesai, 0, 5));
+
+            if ($end->lessThanOrEqualTo($start)) {
+                throw ValidationException::withMessages([
+                    'jam_selesai' => ['Jam selesai tugas harus lebih akhir dari jam mulai.'],
+                ]);
+            }
+        }
+
+        $task->update($data);
+
+        return $task->fresh(['panitiaFestival.panitia']);
     }
 
     /**

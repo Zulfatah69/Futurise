@@ -8,9 +8,11 @@ use App\Http\Resources\PublikasiLogResource;
 use App\Models\Karya;
 use App\Models\Peserta;
 use App\Models\PublikasiKarya;
+use App\Models\User;
 use App\Services\PublikasiService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class PublicationController extends Controller
 {
@@ -37,11 +39,25 @@ class PublicationController extends Controller
     private function isAdminOrPanitia(Request $request): bool
     {
         $user = $request->user();
-        return $user->hasAnyRole(\App\Models\User::ADMIN_ROLES) || $user->hasRole('panitia');
+
+        return $user && ($user->hasAnyRole(User::ADMIN_ROLES) || $user->hasRole('panitia'));
+    }
+
+    private function hasSameCampusAsPic(User $user, Peserta $peserta, Karya $karya): bool
+    {
+        if (! $user->hasRole('pic-kampus')) {
+            return false;
+        }
+
+        $karya->loadMissing('submitter:id,institusi');
+        $normalizedInst = mb_strtolower(trim((string) $peserta->institusi));
+        $submitterInst = mb_strtolower(trim((string) $karya->submitter?->institusi));
+
+        return $normalizedInst !== '' && $normalizedInst === $submitterInst;
     }
 
     /**
-     * Helper cek hak akses kepemilikan karya atau role pengelola (admin/panitia).
+     * Helper cek hak akses kepemilikan karya (ketua/anggota, PIC kampus sekampus) atau admin/panitia.
      */
     private function authorizeManageKarya(Request $request, Karya $karya): bool
     {
@@ -56,7 +72,8 @@ class PublicationController extends Controller
         }
 
         return $karya->peserta_id === $peserta->id
-            || $karya->pesertas()->where('peserta.id', $peserta->id)->exists();
+            || $karya->pesertas()->where('peserta.id', $peserta->id)->exists()
+            || $this->hasSameCampusAsPic($user, $peserta, $karya);
     }
 
     /**
@@ -67,14 +84,25 @@ class PublicationController extends Controller
         $user = $request->user();
         $query = PublikasiKarya::with(['karya.submitter', 'thumbnailFile']);
 
-        // Jika bukan admin/panitia, hanya tampilkan karya milik peserta yang login
+        // Jika bukan admin/panitia, hanya tampilkan publikasi milik peserta/tim atau satu kampus (PIC kampus)
         if (! $this->isAdminOrPanitia($request)) {
             $peserta = Peserta::where('user_id', $user->id)->first();
             if (! $peserta) {
                 return $this->jsonResponse(true, 'Daftar publikasi karya kosong.', [], null);
             }
-            $query->whereHas('karya', function ($q) use ($peserta) {
-                $q->where('peserta_id', $peserta->id);
+
+            $normalizedInst = mb_strtolower(trim((string) $peserta->institusi));
+            $query->whereHas('karya', function ($q) use ($peserta, $user, $normalizedInst) {
+                $q->where('peserta_id', $peserta->id)
+                    ->orWhereHas('pesertas', function ($pq) use ($peserta) {
+                        $pq->where('peserta.id', $peserta->id);
+                    });
+
+                if ($user->hasRole('pic-kampus') && $normalizedInst !== '') {
+                    $q->orWhereHas('submitter', function ($sq) use ($normalizedInst) {
+                        $sq->whereRaw('LOWER(TRIM(institusi)) = ?', [$normalizedInst]);
+                    });
+                }
             });
         }
 
@@ -103,14 +131,14 @@ class PublicationController extends Controller
     }
 
     /**
-     * Detail satu publikasi karya.
+     * Detail satu publikasi karya (404 anti-IDOR bagi non-pemilik).
      */
     public function show(Request $request, int $id): JsonResponse
     {
-        $pub = PublikasiKarya::with(['karya.submitter', 'karya.files', 'thumbnailFile', 'logs.updater'])->findOrFail($id);
+        $pub = PublikasiKarya::with(['karya.submitter', 'karya.files', 'thumbnailFile', 'logs.updater'])->find($id);
 
-        if (! $this->authorizeManageKarya($request, $pub->karya)) {
-            return $this->jsonResponse(false, 'Anda tidak berhak mengakses data publikasi karya ini.', null, null, 403);
+        if (! $pub || ! $pub->karya || ! $this->authorizeManageKarya($request, $pub->karya)) {
+            return $this->jsonResponse(false, 'Publikasi karya tidak ditemukan.', null, null, 404);
         }
 
         return $this->jsonResponse(
@@ -125,24 +153,47 @@ class PublicationController extends Controller
      */
     public function store(Request $request): JsonResponse
     {
+        $request->validate([
+            'karya_id' => ['required', 'integer', 'exists:karya,id'],
+        ]);
+
+        $karya = Karya::with('submitter')->findOrFail((int) $request->input('karya_id'));
+
+        if (! $this->authorizeManageKarya($request, $karya)) {
+            return $this->jsonResponse(false, 'Anda tidak berhak membuat publikasi untuk karya ini.', null, null, 403);
+        }
+
+        if ($karya->status !== 'lolos') {
+            return $this->jsonResponse(false, 'Hanya karya yang berstatus Lolos Kurasi yang dapat dibuatkan publikasi showcase.', null, null, 422);
+        }
+
         $validated = $request->validate([
             'karya_id'          => ['required', 'integer', 'exists:karya,id'],
             'kanal'             => ['nullable', 'string', 'in:website,galeri_online,media_sosial,katalog_cetak,layar_venue'],
             'slug'              => ['nullable', 'string', 'max:200', 'unique:publikasi_karya,slug'],
             'judul_publik'      => ['nullable', 'string', 'max:200'],
             'ringkasan_publik'  => ['nullable', 'string', 'max:500'],
-            'thumbnail_file_id' => ['nullable', 'integer', 'exists:karya_file,id'],
+            'thumbnail_file_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('karya_file', 'id')->where('karya_id', $karya->id),
+            ],
             'is_unggulan'       => ['nullable', 'boolean'],
             'urutan_tampil'     => ['nullable', 'integer'],
             'izin_peserta'      => ['nullable', 'boolean'],
+            'tanggal_terbit'    => ['nullable', 'date'],
+            'tanggal_berakhir'  => ['nullable', 'date', 'after_or_equal:tanggal_terbit'],
             'meta_title'        => ['nullable', 'string', 'max:70'],
             'meta_description'  => ['nullable', 'string', 'max:160'],
         ]);
 
-        $karya = Karya::findOrFail($validated['karya_id']);
-
-        if (! $this->authorizeManageKarya($request, $karya)) {
-            return $this->jsonResponse(false, 'Anda tidak berhak membuat publikasi untuk karya ini.', null, null, 403);
+        if (! $this->isAdminOrPanitia($request)) {
+            unset(
+                $validated['is_unggulan'],
+                $validated['urutan_tampil'],
+                $validated['tanggal_terbit'],
+                $validated['tanggal_berakhir']
+            );
         }
 
         $publikasi = $this->publikasiService->createOrUpdateDraft($karya, $validated, $request->user());
@@ -161,7 +212,7 @@ class PublicationController extends Controller
      */
     public function update(Request $request, int $id): JsonResponse
     {
-        $pub = PublikasiKarya::findOrFail($id);
+        $pub = PublikasiKarya::with('karya.submitter')->findOrFail($id);
 
         if (! $this->authorizeManageKarya($request, $pub->karya)) {
             return $this->jsonResponse(false, 'Anda tidak berhak mengubah publikasi karya ini.', null, null, 403);
@@ -171,13 +222,30 @@ class PublicationController extends Controller
             'judul_publik'      => ['nullable', 'string', 'max:200'],
             'ringkasan_publik'  => ['nullable', 'string', 'max:500'],
             'slug'              => ['nullable', 'string', 'max:200', 'unique:publikasi_karya,slug,' . $id],
-            'thumbnail_file_id' => ['nullable', 'integer', 'exists:karya_file,id'],
+            'thumbnail_file_id' => [
+                'nullable',
+                'integer',
+                Rule::exists('karya_file', 'id')->where('karya_id', $pub->karya_id),
+            ],
             'is_unggulan'       => ['nullable', 'boolean'],
             'urutan_tampil'     => ['nullable', 'integer'],
             'izin_peserta'      => ['nullable', 'boolean'],
+            'tanggal_terbit'    => ['nullable', 'date'],
+            'tanggal_berakhir'  => ['nullable', 'date', 'after_or_equal:tanggal_terbit'],
             'meta_title'        => ['nullable', 'string', 'max:70'],
             'meta_description'  => ['nullable', 'string', 'max:160'],
         ]);
+
+        if (! $this->isAdminOrPanitia($request)) {
+            unset(
+                $validated['is_unggulan'],
+                $validated['urutan_tampil'],
+                $validated['tanggal_terbit'],
+                $validated['tanggal_berakhir']
+            );
+        }
+
+        $validated['kanal'] = $pub->kanal;
 
         $updated = $this->publikasiService->createOrUpdateDraft($pub->karya, $validated, $request->user());
 
@@ -189,14 +257,18 @@ class PublicationController extends Controller
     }
 
     /**
-     * Ajukan publikasi untuk kurasi (oleh peserta/ketua tim).
+     * Ajukan publikasi untuk kurasi (oleh peserta/ketua tim/PIC kampus).
      */
     public function submitForApproval(Request $request, int $id): JsonResponse
     {
-        $pub = PublikasiKarya::findOrFail($id);
+        $pub = PublikasiKarya::with('karya.submitter')->findOrFail($id);
 
         if (! $this->authorizeManageKarya($request, $pub->karya)) {
             return $this->jsonResponse(false, 'Anda tidak berhak mengajukan publikasi karya ini.', null, null, 403);
+        }
+
+        if ($pub->karya->status !== 'lolos') {
+            return $this->jsonResponse(false, 'Hanya karya yang berstatus Lolos Kurasi yang dapat diajukan untuk publikasi.', null, null, 422);
         }
 
         $validated = $request->validate([
@@ -221,7 +293,11 @@ class PublicationController extends Controller
             return $this->jsonResponse(false, 'Hanya panitia atau admin yang dapat menyetujui publikasi karya.', null, null, 403);
         }
 
-        $pub = PublikasiKarya::findOrFail($id);
+        $pub = PublikasiKarya::with('karya')->findOrFail($id);
+        if ($pub->karya->status !== 'lolos') {
+            return $this->jsonResponse(false, 'Publikasi hanya dapat disetujui untuk karya yang berstatus Lolos Kurasi.', null, null, 422);
+        }
+
         $validated = $request->validate([
             'catatan' => ['nullable', 'string', 'max:500'],
         ]);
@@ -245,7 +321,11 @@ class PublicationController extends Controller
             return $this->jsonResponse(false, 'Hanya panitia atau admin yang dapat menerbitkan publikasi karya.', null, null, 403);
         }
 
-        $pub = PublikasiKarya::findOrFail($id);
+        $pub = PublikasiKarya::with('karya')->findOrFail($id);
+        if ($pub->karya->status !== 'lolos') {
+            return $this->jsonResponse(false, 'Hanya karya yang berstatus Lolos Kurasi yang dapat diterbitkan ke showcase publik.', null, null, 422);
+        }
+
         $validated = $request->validate([
             'catatan' => ['nullable', 'string', 'max:500'],
         ]);
@@ -266,7 +346,7 @@ class PublicationController extends Controller
     public function withdraw(Request $request, int $id): JsonResponse
     {
         $user = $request->user();
-        $pub = PublikasiKarya::findOrFail($id);
+        $pub = PublikasiKarya::with('karya.submitter')->findOrFail($id);
 
         if (! $this->authorizeManageKarya($request, $pub->karya)) {
             return $this->jsonResponse(false, 'Anda tidak berhak menarik publikasi karya ini.', null, null, 403);
@@ -286,14 +366,14 @@ class PublicationController extends Controller
     }
 
     /**
-     * Riwayat log audit publikasi.
+     * Riwayat log audit publikasi (404 anti-IDOR bagi non-pemilik).
      */
     public function logs(Request $request, int $id): JsonResponse
     {
-        $pub = PublikasiKarya::findOrFail($id);
+        $pub = PublikasiKarya::with('karya.submitter')->find($id);
 
-        if (! $this->authorizeManageKarya($request, $pub->karya)) {
-            return $this->jsonResponse(false, 'Anda tidak berhak melihat riwayat log karya ini.', null, null, 403);
+        if (! $pub || ! $pub->karya || ! $this->authorizeManageKarya($request, $pub->karya)) {
+            return $this->jsonResponse(false, 'Publikasi karya tidak ditemukan.', null, null, 404);
         }
 
         $logs = $pub->logs()->with('updater')->get();

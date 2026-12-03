@@ -2,19 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Festival;
-use App\Models\Karya;
 use App\Models\Peserta;
 use App\Rules\ValidParticipantIdentity;
 use App\Services\KaryaService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 use Spatie\Permission\Models\Role;
 
 class ParticipantController extends Controller
 {
+    public function __construct(
+        protected KaryaService $karyaService
+    ) {}
     /**
      * Daftarkan akun yang sedang login menjadi peserta lomba/festival atau PIC kampus resmi.
      */
@@ -100,15 +100,18 @@ class ParticipantController extends Controller
                 ->with('error', 'Profil kepesertaan belum tersedia. Silakan lengkapi pendaftaran terlebih dahulu.');
         }
 
+        $effectiveJenis = $request->input('jenis_peserta', $peserta->jenis_peserta);
+
         $validated = $request->validate([
             'nama_lengkap'    => ['required', 'string', 'max:120'],
+            'jenis_peserta'   => ['sometimes', 'required', 'string', 'in:mahasiswa,siswa,siswa_smk,umum,pic'],
             'institusi'       => ['required', 'string', 'max:150'],
             'nomor_identitas' => [
                 'required',
                 'string',
                 'max:30',
                 new ValidParticipantIdentity(
-                    $peserta->jenis_peserta,
+                    $effectiveJenis,
                     $request->input('institusi'),
                     $peserta->id
                 ),
@@ -116,45 +119,23 @@ class ParticipantController extends Controller
             'no_telepon'      => ['nullable', 'string', 'max:20'],
         ], [
             'nama_lengkap.required'    => 'Nama lengkap PIC / Ketua Tim wajib diisi.',
+            'jenis_peserta.in'         => 'Kategori peserta tidak valid.',
             'institusi.required'       => 'Nama kampus / institusi wajib diisi.',
             'nomor_identitas.required' => 'Nomor identitas wajib diisi.',
         ]);
 
-        $oldInst = mb_strtolower(trim((string) $peserta->institusi));
-        $newInst = mb_strtolower(trim($validated['institusi']));
+        DB::transaction(function () use ($user, $peserta, $validated, $effectiveJenis) {
+            $this->karyaService->assertInstitutionQuotaAvailableForTransfer(
+                $peserta,
+                trim($validated['institusi']),
+                $effectiveJenis
+            );
 
-        if ($oldInst !== $newInst && in_array($peserta->jenis_peserta, ['mahasiswa', 'siswa', 'siswa_smk', 'pic'], true)) {
-            $activeFestival = Festival::aktif()->first();
-            if ($activeFestival) {
-                $ownActiveCount = Karya::query()
-                    ->where('festival_id', $activeFestival->id)
-                    ->where('peserta_id', $peserta->id)
-                    ->where('status', '!=', 'tidak_lolos')
-                    ->count();
-
-                if ($ownActiveCount > 0) {
-                    $targetActiveCount = Karya::query()
-                        ->where('festival_id', $activeFestival->id)
-                        ->where('status', '!=', 'tidak_lolos')
-                        ->whereHas('submitter', function ($q) use ($newInst) {
-                            $q->whereRaw('LOWER(TRIM(institusi)) = ?', [$newInst]);
-                        })
-                        ->count();
-
-                    if (($targetActiveCount + $ownActiveCount) > KaryaService::MAX_WORKS_PER_INSTITUTION) {
-                        throw ValidationException::withMessages([
-                            'institusi' => ['Institusi tujuan sudah mencapai batas maksimal 2 karya usulan untuk festival aktif.'],
-                        ]);
-                    }
-                }
-            }
-        }
-
-        DB::transaction(function () use ($user, $peserta, $validated) {
             $phone = $validated['no_telepon'] ?? null;
 
             $peserta->update([
                 'nama_lengkap'    => trim($validated['nama_lengkap']),
+                'jenis_peserta'   => $effectiveJenis,
                 'institusi'       => trim($validated['institusi']),
                 'nomor_identitas' => $validated['nomor_identitas'],
                 'no_telepon'      => $phone,
