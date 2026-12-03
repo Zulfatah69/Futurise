@@ -81,9 +81,9 @@ export default function BeritaPage() {
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                             <input
                                 type="text"
+                                aria-label="Cari judul berita atau lokasi"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                placeholder="Cari judul berita atau lokasi..."
                                 className="w-full pl-9 pr-3 py-2 text-xs rounded-lg bg-white dark:bg-[#0c183a] border border-slate-300 dark:border-blue-900 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-800"
                             />
                         </div>

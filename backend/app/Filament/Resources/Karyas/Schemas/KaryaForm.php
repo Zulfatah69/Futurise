@@ -44,7 +44,7 @@ class KaryaForm
 
                 TextInput::make('teknologi')
                     ->label('Stack Teknologi Utama')
-                    ->placeholder('Misal: Python, PyTorch, React, Docker')
+                    ->helperText('Pisahkan beberapa teknologi dengan tanda koma.')
                     ->required()
                     ->maxLength(255),
 
@@ -55,7 +55,6 @@ class KaryaForm
 
                 TextInput::make('lisensi')
                     ->label('Lisensi Karya')
-                    ->placeholder('Misal: MIT, Apache-2.0, Hak Cipta Terbatas')
                     ->maxLength(50),
 
                 Select::make('status')

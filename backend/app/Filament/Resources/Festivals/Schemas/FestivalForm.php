@@ -28,7 +28,6 @@ class FestivalForm
 
                 TextInput::make('edisi')
                     ->label('Edisi Acara')
-                    ->placeholder('Misal: Edisi 1 (2026)')
                     ->required()
                     ->maxLength(50),
 
@@ -62,7 +61,6 @@ class FestivalForm
 
                 TextInput::make('lokasi_utama')
                     ->label('Lokasi Utama')
-                    ->placeholder('Misal: Bandung, Jawa Barat')
                     ->maxLength(255),
 
                 DatePicker::make('tanggal_mulai')
