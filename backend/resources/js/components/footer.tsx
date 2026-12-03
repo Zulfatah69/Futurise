@@ -64,9 +64,9 @@ export function Footer() {
                                     <input
                                         type="email"
                                         required
+                                        aria-label="Alamat email buletin"
                                         value={newsletterEmail}
                                         onChange={(e) => setNewsletterEmail(e.target.value)}
-                                        placeholder="Alamat email aktif Anda"
                                         className="w-full pl-9 pr-3 py-2 text-xs rounded-lg bg-[#0e1d44] border border-blue-800 text-white placeholder-slate-400 focus:outline-none focus:border-white"
                                     />
                                 </div>

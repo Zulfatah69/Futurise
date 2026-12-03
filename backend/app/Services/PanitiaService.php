@@ -7,6 +7,7 @@ use App\Models\Festival;
 use App\Models\Panitia;
 use App\Models\PanitiaFestival;
 use App\Models\PanitiaTugas;
+use App\Models\PeranAkses;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
@@ -168,12 +169,43 @@ class PanitiaService
     }
 
     /**
-     * Perbarui penugasan panitia festival.
+     * Perbarui penugasan panitia festival dengan validasi divisi lintas festival & kuota anggota.
      */
     public function updateAssignment(PanitiaFestival $assignment, array $data): PanitiaFestival
     {
-        $assignment->update($data);
-        return $assignment->fresh(['panitia', 'divisi', 'atasan']);
+        return DB::transaction(function () use ($assignment, $data) {
+            $targetDivisiId = array_key_exists('divisi_id', $data) ? $data['divisi_id'] : $assignment->divisi_id;
+            $targetStatus = $data['status'] ?? $assignment->status;
+
+            if (! empty($targetDivisiId) && in_array($targetStatus, ['aktif', 'diterima'], true)) {
+                $division = DivisiPanitia::where('festival_id', $assignment->festival_id)
+                    ->lockForUpdate()
+                    ->find($targetDivisiId);
+
+                if (! $division) {
+                    throw ValidationException::withMessages([
+                        'divisi_id' => ['Divisi tidak ditemukan pada edisi festival penugasan ini.'],
+                    ]);
+                }
+
+                if ($division->kuota_anggota !== null) {
+                    $currentCount = PanitiaFestival::where('divisi_id', $division->id)
+                        ->where('id', '!=', $assignment->id)
+                        ->whereIn('status', ['aktif', 'diterima'])
+                        ->count();
+
+                    if ($currentCount >= $division->kuota_anggota) {
+                        throw ValidationException::withMessages([
+                            'divisi_id' => ["Kuota anggota divisi '{$division->nama}' telah penuh ({$division->kuota_anggota} orang)."],
+                        ]);
+                    }
+                }
+            }
+
+            $assignment->update($data);
+
+            return $assignment->fresh(['panitia', 'divisi', 'atasan']);
+        });
     }
 
     /**
@@ -228,6 +260,30 @@ class PanitiaService
     }
 
     /**
+     * Perbarui penugasan jadwal/shift panitia dengan validasi jam selesai > jam mulai.
+     */
+    public function updateTask(PanitiaTugas $task, array $data): PanitiaTugas
+    {
+        $jamMulai = $data['jam_mulai'] ?? $task->jam_mulai;
+        $jamSelesai = $data['jam_selesai'] ?? $task->jam_selesai;
+
+        if ($jamMulai && $jamSelesai) {
+            $start = Carbon::createFromFormat('H:i', substr((string) $jamMulai, 0, 5));
+            $end = Carbon::createFromFormat('H:i', substr((string) $jamSelesai, 0, 5));
+
+            if ($end->lessThanOrEqualTo($start)) {
+                throw ValidationException::withMessages([
+                    'jam_selesai' => ['Jam selesai tugas harus lebih akhir dari jam mulai.'],
+                ]);
+            }
+        }
+
+        $task->update($data);
+
+        return $task->fresh(['panitiaFestival.panitia']);
+    }
+
+    /**
      * Presensi check-in penugasan panitia.
      */
     public function checkInTask(PanitiaTugas $task, ?string $catatan = null): PanitiaTugas
@@ -260,5 +316,90 @@ class PanitiaService
 
         $task->update($update);
         return $task->fresh(['panitiaFestival.panitia']);
+    }
+
+    /**
+     * Daftar penugasan panitia pada edisi festival tertentu.
+     */
+    public function listFestivalAssignments(Festival $festival, array $filters = [], int $perPage = 20): LengthAwarePaginator
+    {
+        $query = PanitiaFestival::query()
+            ->where('festival_id', $festival->id)
+            ->with(['panitia', 'divisi', 'atasan.panitia']);
+
+        if (! empty($filters['divisi_id'])) {
+            $query->where('divisi_id', $filters['divisi_id']);
+        }
+
+        if (! empty($filters['status'])) {
+            $query->where('status', $filters['status']);
+        }
+
+        if (! empty($filters['jabatan'])) {
+            $query->where('jabatan', $filters['jabatan']);
+        }
+
+        return $query->orderBy('jabatan')->orderBy('id')->paginate($perPage);
+    }
+
+    /**
+     * Daftar seluruh peran akses kepanitiaan.
+     */
+    public function listAccessRoles(): Collection
+    {
+        return PeranAkses::orderBy('id')->get();
+    }
+
+    /**
+     * Tambah definisi peran akses kepanitiaan baru.
+     */
+    public function createAccessRole(array $data): PeranAkses
+    {
+        return PeranAkses::create($data);
+    }
+
+    /**
+     * Perbarui definisi peran akses kepanitiaan.
+     */
+    public function updateAccessRole(PeranAkses $role, array $data): PeranAkses
+    {
+        $role->update($data);
+
+        return $role->fresh();
+    }
+
+    /**
+     * Cabut peran akses dari panitia.
+     */
+    public function revokeAccessRole(Panitia $panitia, PeranAkses $role): Panitia
+    {
+        $panitia->peranAkses()->detach($role->id);
+
+        return $panitia->fresh(['peranAkses']);
+    }
+
+    /**
+     * Berikan peran akses ke panitia (idempotent pada pasangan panitia + peran).
+     */
+    public function assignAccessRole(
+        Panitia $panitia,
+        PeranAkses $role,
+        ?int $festivalId = null,
+        ?int $grantedByPanitiaId = null
+    ): Panitia {
+        return DB::transaction(function () use ($panitia, $role, $festivalId, $grantedByPanitiaId) {
+            $pivotData = [
+                'festival_id'    => $festivalId,
+                'diberikan_oleh' => $grantedByPanitiaId,
+            ];
+
+            if ($panitia->peranAkses()->where('peran_id', $role->id)->exists()) {
+                $panitia->peranAkses()->updateExistingPivot($role->id, $pivotData);
+            } else {
+                $panitia->peranAkses()->attach($role->id, $pivotData);
+            }
+
+            return $panitia->fresh(['peranAkses']);
+        });
     }
 }

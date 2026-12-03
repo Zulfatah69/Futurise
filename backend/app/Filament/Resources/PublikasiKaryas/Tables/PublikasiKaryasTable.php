@@ -93,10 +93,12 @@ class PublikasiKaryasTable
                     ->label('Setujui & Terbitkan')
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
+                    ->authorize('update')
                     ->requiresConfirmation()
                     ->modalHeading('Terbitkan Karya ke Showcase?')
                     ->modalDescription('Karya ini akan disetujui kurasinya dan langsung tayang di galeri showcase publik.')
-                    ->visible(fn (PublikasiKarya $record): bool => in_array($record->status, ['draft', 'menunggu_persetujuan', 'terjadwal', 'ditarik']))
+                    ->visible(fn (PublikasiKarya $record): bool => $record->karya?->status === 'lolos'
+                        && in_array($record->status, ['draft', 'menunggu_persetujuan', 'terjadwal', 'ditarik'], true))
                     ->action(function (PublikasiKarya $record) {
                         app(PublikasiService::class)->publish($record, auth()->user(), 'Disetujui dan diterbitkan via Admin Panel.');
                     }),
@@ -105,6 +107,7 @@ class PublikasiKaryasTable
                     ->label('Tarik dari Etalase')
                     ->icon('heroicon-o-arrow-uturn-left')
                     ->color('danger')
+                    ->authorize('update')
                     ->form([
                         TextInput::make('alasan')
                             ->label('Alasan Penarikan')

@@ -141,9 +141,9 @@ export default function FlyerPage() {
                             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                             <input
                                 type="text"
+                                aria-label="Cari nama pamflet atau gedung"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                placeholder="Cari nama pamflet atau gedung..."
                                 className="w-full pl-9 pr-3 py-2 text-xs rounded-lg bg-white dark:bg-[#0c183a] border border-slate-300 dark:border-blue-900 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-1 focus:ring-blue-800"
                             />
                         </div>
@@ -517,7 +517,6 @@ export default function FlyerPage() {
                                             onChange={(e) =>
                                                 setTicketForm({ ...ticketForm, name: e.target.value })
                                             }
-                                            placeholder="Nama pengunjung"
                                             className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-blue-800 bg-white dark:bg-[#070e22] text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-800"
                                         />
                                     </div>
@@ -534,7 +533,6 @@ export default function FlyerPage() {
                                                 onChange={(e) =>
                                                     setTicketForm({ ...ticketForm, email: e.target.value })
                                                 }
-                                                placeholder="nama@email.com"
                                                 className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-blue-800 bg-white dark:bg-[#070e22] text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-800"
                                             />
                                         </div>
@@ -549,7 +547,6 @@ export default function FlyerPage() {
                                                 onChange={(e) =>
                                                     setTicketForm({ ...ticketForm, phone: e.target.value })
                                                 }
-                                                placeholder="08123456789"
                                                 className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-blue-800 bg-white dark:bg-[#070e22] text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-800"
                                             />
                                         </div>
@@ -566,7 +563,6 @@ export default function FlyerPage() {
                                             onChange={(e) =>
                                                 setTicketForm({ ...ticketForm, institution: e.target.value })
                                             }
-                                            placeholder="Contoh: Bandung / Mahasiswa Unpad"
                                             className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-blue-800 bg-white dark:bg-[#070e22] text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-800"
                                         />
                                     </div>

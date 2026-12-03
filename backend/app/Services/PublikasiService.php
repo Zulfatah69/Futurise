@@ -9,9 +9,23 @@ use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class PublikasiService
 {
+    /**
+     * Memastikan karya sumber sudah dinyatakan lolos kurasi sebelum disetujui/diterbitkan (BR-15).
+     */
+    protected function assertKaryaPassedCuration(PublikasiKarya $publikasi): void
+    {
+        $publikasi->loadMissing('karya');
+
+        if (! $publikasi->karya || $publikasi->karya->status !== 'lolos') {
+            throw ValidationException::withMessages([
+                'karya_id' => ['Hanya karya yang berstatus Lolos Kurasi yang dapat disetujui atau diterbitkan ke showcase publik.'],
+            ]);
+        }
+    }
     /**
      * Membuat atau memperbarui draft publikasi suatu karya.
      */
@@ -83,7 +97,7 @@ class PublikasiService
                 $this->recordLog($publikasi, null, 'draft', $actor, 'Draft publikasi karya dibuat.');
             }
 
-            return $publikasi;
+            return $publikasi->refresh();
         });
     }
 
@@ -120,6 +134,8 @@ class PublikasiService
      */
     public function approve(PublikasiKarya $publikasi, User $approver, ?string $notes = null): PublikasiKarya
     {
+        $this->assertKaryaPassedCuration($publikasi);
+
         return DB::transaction(function () use ($publikasi, $approver, $notes) {
             $oldStatus = $publikasi->status;
 
@@ -155,6 +171,8 @@ class PublikasiService
      */
     public function publish(PublikasiKarya $publikasi, User $publisher, ?string $notes = null): PublikasiKarya
     {
+        $this->assertKaryaPassedCuration($publikasi);
+
         return DB::transaction(function () use ($publikasi, $publisher, $notes) {
             $oldStatus = $publikasi->status;
 
@@ -230,9 +248,9 @@ class PublikasiService
     {
         $query = PublikasiKarya::published()
             ->with([
-                'karya.submitter',
+                'karya.submitter:id,nama_lengkap,institusi',
                 'karya.festival',
-                'karya.files',
+                'karya.files' => fn ($q) => $q->where('is_publik', true),
                 'thumbnailFile',
             ]);
 

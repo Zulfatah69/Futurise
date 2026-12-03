@@ -82,11 +82,17 @@ class CommitteeTaskController extends Controller
             return $this->jsonResponse(false, 'Akses ditolak.', null, null, 403);
         }
 
+        $request->validate([
+            'panitia_festival_id' => ['required', 'exists:panitia_festival,id'],
+        ]);
+
+        $assignment = PanitiaFestival::findOrFail($request->input('panitia_festival_id'));
+
         $validated = $request->validate([
             'panitia_festival_id' => ['required', 'exists:panitia_festival,id'],
             'judul'               => ['required', 'string', 'max:150'],
-            'lokasi_id'           => ['nullable', 'exists:lokasi,id'],
-            'jadwal_id'           => ['nullable', 'exists:jadwal,id'],
+            'lokasi_id'           => ['nullable', Rule::exists('lokasi', 'id')->where('festival_id', $assignment->festival_id)],
+            'jadwal_id'           => ['nullable', Rule::exists('jadwal', 'id')->where('festival_id', $assignment->festival_id)],
             'tanggal'             => ['required', 'date'],
             'jam_mulai'           => ['required', 'date_format:H:i'],
             'jam_selesai'         => ['required', 'date_format:H:i'],
@@ -94,7 +100,6 @@ class CommitteeTaskController extends Controller
             'catatan'             => ['nullable', 'string', 'max:255'],
         ]);
 
-        $assignment = PanitiaFestival::findOrFail($validated['panitia_festival_id']);
         $task = $this->panitiaService->createTask($assignment, $validated);
 
         return $this->jsonResponse(true, 'Tugas panitia berhasil dijadwalkan.', $task->load(['panitiaFestival.panitia']), null, 201);
@@ -125,10 +130,13 @@ class CommitteeTaskController extends Controller
             return $this->jsonResponse(false, 'Akses ditolak.', null, null, 403);
         }
 
+        $task->loadMissing('panitiaFestival');
+        $festivalId = $task->panitiaFestival?->festival_id;
+
         $validated = $request->validate([
             'judul'       => ['sometimes', 'required', 'string', 'max:150'],
-            'lokasi_id'   => ['nullable', 'exists:lokasi,id'],
-            'jadwal_id'   => ['nullable', 'exists:jadwal,id'],
+            'lokasi_id'   => ['nullable', Rule::exists('lokasi', 'id')->where('festival_id', $festivalId)],
+            'jadwal_id'   => ['nullable', Rule::exists('jadwal', 'id')->where('festival_id', $festivalId)],
             'tanggal'     => ['sometimes', 'required', 'date'],
             'jam_mulai'   => ['sometimes', 'required', 'date_format:H:i'],
             'jam_selesai' => ['sometimes', 'required', 'date_format:H:i'],
@@ -136,9 +144,9 @@ class CommitteeTaskController extends Controller
             'catatan'     => ['nullable', 'string', 'max:255'],
         ]);
 
-        $task->update($validated);
+        $updated = $this->panitiaService->updateTask($task, $validated);
 
-        return $this->jsonResponse(true, 'Tugas panitia berhasil diperbarui.', $task->fresh(['panitiaFestival.panitia']));
+        return $this->jsonResponse(true, 'Tugas panitia berhasil diperbarui.', $updated);
     }
 
     /**

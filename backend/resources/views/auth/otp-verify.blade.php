@@ -3,338 +3,284 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verifikasi OTP - FUTURiSE</title>
-
-    <!-- FONT KUMBH SANS (APTIKOM DESIGN SYSTEM) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Kumbh+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
+    <title>Verifikasi OTP Email — Futurise 2026</title>
+    @include('partials.portal-styles')
     <style>
-        :root {
-            --color-primary: #2B2B5E;
-            --color-accent: #017DC7;
-            --color-success: #00CDE5;
-            --color-canvas: #FFFFFF;
-            --color-ink: #82828A;
-            --color-body: #A3C4E0;
-            --color-hairline: #E2DFEB;
-            --color-surface: #F7F7F7;
-            --font-family: 'Kumbh Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            --radius-btn: 8px;
-            --radius-card: 0px;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: var(--font-family);
-        }
-
-        body {
-            min-height: 100vh;
+        .auth-page {
+            min-height: 100dvh;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 24px 20px;
-            background-color: var(--color-surface);
-            background-image: 
-                radial-gradient(at 0% 0%, rgba(0, 205, 229, 0.08) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(43, 43, 94, 0.12) 0px, transparent 50%);
+            padding: 2rem 1.25rem;
+            gap: 1.5rem;
         }
 
-        /* SHARP CARD (APTIKOM STANDARD: 0px RADIUS) */
-        .otp-card {
+        .auth-card {
             width: 100%;
             max-width: 440px;
-            background: var(--color-canvas);
-            padding: 44px 38px;
-            border-radius: var(--radius-card);
-            border: 1px solid var(--color-hairline);
-            border-top: 5px solid var(--color-primary);
-            box-shadow: 0 8px 24px rgba(43, 43, 94, 0.06);
-            text-align: center;
-            position: relative;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            padding: 2rem;
         }
 
-        .brand-stripe {
-            position: absolute;
-            top: -5px;
-            right: 0;
-            width: 80px;
-            height: 5px;
-            background: var(--color-success);
-        }
-
-        .brand {
-            margin-bottom: 24px;
-        }
-
-        .brand h1 {
-            color: var(--color-primary);
-            font-size: 30px;
-            font-weight: 800;
-            letter-spacing: -1px;
-            line-height: 1.1;
-        }
-
-        .brand h1 span {
-            color: var(--color-accent);
-        }
-
-        .brand p {
-            color: var(--color-ink);
-            font-size: 13px;
-            font-weight: 500;
-            margin-top: 6px;
-            text-transform: capitalize;
-        }
-
-        .icon-circle {
-            width: 58px;
-            height: 58px;
-            border-radius: 50%;
-            background: rgba(0, 205, 229, 0.12);
-            color: var(--color-primary);
+        .otp-header {
             display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .otp-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: var(--radius-md);
+            background-color: var(--brand-accent-soft);
+            color: var(--brand-navy);
+            display: inline-flex;
             align-items: center;
             justify-content: center;
-            margin: 0 auto 18px;
         }
 
-        .icon-circle svg {
-            width: 28px;
-            height: 28px;
-            stroke-width: 2;
-        }
-
-        .heading {
-            color: var(--color-primary);
-            font-size: 22px;
+        .otp-title {
+            font-size: 1.375rem;
             font-weight: 700;
-            letter-spacing: -0.4px;
-            margin-bottom: 8px;
+            line-height: 1.25;
         }
 
-        .subtitle {
-            color: var(--color-ink);
-            font-size: 13px;
-            line-height: 1.6;
-            margin-bottom: 24px;
+        .otp-desc {
+            font-size: 0.875rem;
+            color: var(--ink-secondary);
         }
 
-        .subtitle strong {
-            color: var(--color-primary);
-            font-weight: 700;
+        .otp-email {
+            display: inline-block;
+            margin-top: 0.375rem;
+            padding: 0.25rem 0.625rem;
+            border-radius: var(--radius-sm);
+            background-color: var(--bg-subtle);
+            border: 1px solid var(--border-hairline);
+            font-family: var(--font-mono);
+            font-size: 0.8125rem;
+            color: var(--brand-navy);
         }
 
-        .status-box {
-            color: #065F46;
-            background: #ECFDF5;
-            border-left: 4px solid var(--color-success);
-            padding: 12px 14px;
-            border-radius: 4px;
-            font-size: 13px;
-            line-height: 1.5;
-            margin-bottom: 18px;
-            text-align: left;
+        .otp-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 0.5rem;
+            margin: 1.25rem 0 0.75rem;
         }
 
-        .error-box {
-            color: #991B1B;
-            background: #FEF2F2;
-            border-left: 4px solid #EF4444;
-            padding: 12px 14px;
-            border-radius: 4px;
-            font-size: 13px;
-            line-height: 1.5;
-            margin-bottom: 18px;
-            text-align: left;
-        }
-
-        .otp-input-group {
-            margin-bottom: 22px;
-        }
-
-        .otp-input {
-            width: 100%;
-            padding: 14px 10px;
-            border: 2px solid var(--color-hairline);
-            border-radius: var(--radius-btn);
-            font-size: 28px;
-            font-weight: 800;
-            font-family: var(--font-family);
-            text-align: center;
-            letter-spacing: 12px;
-            color: var(--color-primary);
-            background: var(--color-surface);
-            outline: none;
-            transition: all 0.2s ease;
-        }
-
-        .otp-input:focus {
-            border-color: var(--color-primary);
-            background: var(--color-canvas);
-            box-shadow: 0 0 0 3px rgba(43, 43, 94, 0.12);
-        }
-
-        .otp-input::placeholder {
-            color: var(--color-body);
-            letter-spacing: 6px;
-            font-size: 20px;
-            font-weight: normal;
-        }
-
-        /* BUTTON (APTIKOM STANDARD: 8px RADIUS, PRIMARY NAVY) */
-        .btn-submit {
-            width: 100%;
+        .otp-digit {
             height: 52px;
-            border: none;
-            border-radius: var(--radius-btn);
-            background: var(--color-primary);
-            color: var(--color-canvas);
-            font-size: 16px;
-            font-weight: 700;
-            font-family: var(--font-family);
-            cursor: pointer;
-            transition: all 0.2s ease;
-            letter-spacing: 0px;
+            text-align: center;
+            font-family: var(--font-mono);
+            font-size: 1.25rem;
+            font-weight: 600;
+            border: 1px solid var(--border-control);
+            border-radius: var(--radius-md);
+            background-color: var(--bg-surface);
+            color: var(--ink-primary);
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
         }
 
-        .btn-submit:hover {
-            background: #1E1E45;
-            box-shadow: 0 4px 12px rgba(43, 43, 94, 0.2);
+        .otp-digit:focus {
+            outline: none;
+            border-color: var(--brand-accent);
+            box-shadow: 0 0 0 3px rgba(1, 125, 199, 0.14);
         }
 
-        .resend-section {
-            margin-top: 24px;
-            padding-top: 18px;
-            border-top: 1px solid var(--color-hairline);
-            font-size: 13px;
-            color: var(--color-ink);
+        .otp-digit.is-filled {
+            border-color: var(--brand-navy);
+            background-color: var(--bg-subtle);
         }
 
-        .btn-link {
-            background: none;
-            border: none;
-            color: var(--color-accent);
-            font-size: 13px;
-            font-weight: 700;
-            font-family: var(--font-family);
-            cursor: pointer;
-            text-decoration: underline;
-            padding: 0;
+        .otp-expiry {
+            font-size: 0.75rem;
+            color: var(--ink-muted);
+            text-align: center;
+            margin-bottom: 1.25rem;
         }
 
-        .btn-link:hover {
-            color: var(--color-primary);
+        .otp-actions {
+            margin-top: 1.25rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--border-hairline);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.75rem;
+            text-align: center;
+            font-size: 0.875rem;
+            color: var(--ink-secondary);
+        }
+
+        @media (max-width: 480px) {
+            .auth-card {
+                padding: 1.5rem;
+            }
+            .otp-digit {
+                height: 46px;
+                font-size: 1.125rem;
+            }
         }
     </style>
 </head>
-
 <body>
+    <main class="auth-page">
+        <section class="auth-card" aria-labelledby="otp-heading">
+            <header class="otp-header">
+                <div class="otp-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 id="otp-heading" class="otp-title">Verifikasi Email Anda</h1>
+                    <p class="otp-desc">Masukkan 6 digit kode verifikasi yang dikirimkan ke:</p>
+                    <span class="otp-email">{{ auth()->user()?->email }}</span>
+                </div>
+            </header>
 
-    <main class="otp-card">
-        <div class="brand-stripe"></div>
+            @if (session('status'))
+                <div class="alert alert-success" role="status" style="margin-bottom: 1rem;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                    <div class="alert-body">{{ session('status') }}</div>
+                </div>
+            @endif
 
-        <!-- BRAND -->
-        <div class="brand">
-            <h1>FUTURI<span>SE</span></h1>
-            <p>Future Innovation and Creativity</p>
-        </div>
+            @if ($errors->any())
+                <div class="alert alert-error" role="alert" style="margin-bottom: 1rem;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <div class="alert-body">{{ $errors->first() }}</div>
+                </div>
+            @endif
 
-        <div class="icon-circle">
-            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
-            </svg>
-        </div>
+            <form id="otpForm" method="POST" action="{{ route('otp.verify') }}">
+                @csrf
+                <input type="hidden" name="otp" id="otpFullInput">
 
-        <h2 class="heading">Verifikasi Email Anda</h2>
-        <p class="subtitle">
-            Kode 6-digit OTP telah dikirim ke alamat email:<br>
-            <strong>{{ auth()->user()?->email }}</strong>
-        </p>
+                <div class="otp-grid" role="group" aria-label="6 digit kode OTP">
+                    @for ($i = 0; $i < 6; $i++)
+                        <input
+                            type="text"
+                            inputmode="numeric"
+                            pattern="[0-9]*"
+                            maxlength="1"
+                            class="otp-digit"
+                            id="otp-digit-{{ $i }}"
+                            aria-label="Digit OTP {{ $i + 1 }}"
+                            autocorrect="off"
+                            autocapitalize="none"
+                            spellcheck="false"
+                            @if ($i === 0) autocomplete="one-time-code" autofocus @else autocomplete="off" @endif
+                        >
+                    @endfor
+                </div>
 
-        <!-- STATUS -->
-        @if (session('status'))
-            <div class="status-box">
-                {{ session('status') }}
-            </div>
-        @endif
+                <p class="otp-expiry">Kode berlaku selama 10 menit sejak dikirimkan.</p>
 
-        <!-- ERROR -->
-        @if ($errors->has('otp'))
-            <div class="error-box">
-                {{ $errors->first('otp') }}
-            </div>
-        @endif
+                <button type="submit" id="submitOtpBtn" class="btn btn-primary btn-lg" style="width: 100%;" disabled>
+                    Verifikasi Sekarang
+                </button>
+            </form>
 
-        <!-- FORM VERIFIKASI -->
-        <form method="POST" action="{{ route('otp.verify') }}">
-            @csrf
+            <div class="otp-actions">
+                <div id="cooldownWrapper" style="{{ ($cooldown ?? 0) > 0 ? '' : 'display:none;' }}">
+                    Kirim ulang kode dalam <strong id="countdown" class="mono-num">{{ $cooldown ?? 0 }}</strong> detik
+                </div>
 
-            <div class="otp-input-group">
-                <input
-                    type="text"
-                    id="otp"
-                    name="otp"
-                    class="otp-input"
-                    inputmode="numeric"
-                    pattern="\d{6}"
-                    maxlength="6"
-                    placeholder="— — — — — —"
-                    autocomplete="one-time-code"
-                    required
-                    autofocus
-                >
-            </div>
-
-            <button type="submit" class="btn-submit">
-                Verifikasi & Masuk Dashboard
-            </button>
-        </form>
-
-        <!-- RESEND OTP -->
-        <div class="resend-section">
-            <span id="resend-container">
-                @if ($cooldown > 0)
-                    <span>Kirim ulang kode dalam <strong id="countdown" style="color: var(--color-primary);">{{ $cooldown }}</strong> detik</span>
-                @else
-                    <span>Tidak menerima kode? </span>
-                    <form method="POST" action="{{ route('otp.resend') }}" style="display: inline;">
+                <div id="resendWrapper" style="{{ ($cooldown ?? 0) > 0 ? 'display:none;' : '' }}">
+                    <form method="POST" action="{{ route('otp.resend') }}">
                         @csrf
-                        <button type="submit" class="btn-link">Kirim Ulang OTP</button>
+                        <button type="submit" class="btn btn-outline btn-sm">
+                            Kirim Ulang Kode OTP
+                        </button>
                     </form>
-                @endif
-            </span>
-        </div>
+                </div>
 
-        <form method="POST" action="{{ route('logout') }}" style="margin-top: 16px;">
-            @csrf
-            <button type="submit" style="background: none; border: none; color: var(--color-ink); font-size: 12px; font-family: var(--font-family); cursor: pointer; text-decoration: underline;">
-                Gunakan akun lain (Keluar)
-            </button>
-        </form>
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="btn btn-ghost btn-sm">
+                        Keluar dan ganti akun
+                    </button>
+                </form>
+            </div>
+        </section>
     </main>
 
-    @if ($cooldown > 0)
+    @include('partials.portal-scripts')
     <script>
-        let seconds = {{ $cooldown }};
-        const el = document.getElementById('countdown');
-        const container = document.getElementById('resend-container');
+        (function () {
+            const digits = Array.from({ length: 6 }, (_, idx) => document.getElementById(`otp-digit-${idx}`));
+            const hiddenInput = document.getElementById('otpFullInput');
+            const submitBtn = document.getElementById('submitOtpBtn');
 
-        const timer = setInterval(() => {
-            seconds--;
-            if (seconds <= 0) {
-                clearInterval(timer);
-                container.innerHTML = '<span>Tidak menerima kode? </span><form method="POST" action="{{ route('otp.resend') }}" style="display: inline;">@csrf<button type="submit" class="btn-link">Kirim Ulang OTP</button></form>';
-            } else if (el) {
-                el.textContent = seconds;
+            function syncOtp() {
+                const value = digits.map((el) => el.value.trim()).join('');
+                hiddenInput.value = value;
+                submitBtn.disabled = value.length !== 6;
+                digits.forEach((el) => el.classList.toggle('is-filled', el.value.trim().length === 1));
             }
-        }, 1000);
-    </script>
-    @endif
 
+            digits.forEach((el, idx) => {
+                el.addEventListener('input', (e) => {
+                    const clean = e.target.value.replace(/\D/g, '');
+                    e.target.value = clean.slice(-1);
+                    syncOtp();
+                    if (e.target.value && idx < 5) {
+                        digits[idx + 1].focus();
+                    }
+                });
+
+                el.addEventListener('keydown', (e) => {
+                    if (e.key === 'Backspace' && !el.value && idx > 0) {
+                        digits[idx - 1].value = '';
+                        digits[idx - 1].focus();
+                        syncOtp();
+                    } else if (e.key === 'ArrowLeft' && idx > 0) {
+                        digits[idx - 1].focus();
+                    } else if (e.key === 'ArrowRight' && idx < 5) {
+                        digits[idx + 1].focus();
+                    }
+                });
+
+                el.addEventListener('paste', (e) => {
+                    e.preventDefault();
+                    const text = (e.clipboardData?.getData('text') || '').replace(/\D/g, '').slice(0, 6);
+                    text.split('').forEach((char, offset) => {
+                        if (digits[offset]) digits[offset].value = char;
+                    });
+                    syncOtp();
+                    const focusIdx = Math.min(text.length, 5);
+                    digits[focusIdx]?.focus();
+                });
+            });
+
+            let remaining = {{ (int) ($cooldown ?? 0) }};
+            const countdownEl = document.getElementById('countdown');
+            const cooldownWrapper = document.getElementById('cooldownWrapper');
+            const resendWrapper = document.getElementById('resendWrapper');
+
+            if (remaining > 0 && countdownEl && cooldownWrapper && resendWrapper) {
+                const timer = setInterval(() => {
+                    remaining -= 1;
+                    countdownEl.textContent = String(Math.max(0, remaining));
+                    if (remaining <= 0) {
+                        clearInterval(timer);
+                        cooldownWrapper.style.display = 'none';
+                        resendWrapper.style.display = 'block';
+                    }
+                }, 1000);
+            }
+        })();
+    </script>
 </body>
 </html>

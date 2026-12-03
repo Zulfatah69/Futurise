@@ -2,11 +2,13 @@
 
 namespace App\Filament\Resources\PublikasiKaryas\Schemas;
 
+use App\Models\Karya;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 
 class PublikasiKaryaForm
@@ -16,8 +18,12 @@ class PublikasiKaryaForm
         return $schema
             ->components([
                 Select::make('karya_id')
-                    ->label('Karya Sumber')
-                    ->relationship('karya', 'judul')
+                    ->label('Karya Sumber (Lolos Kurasi)')
+                    ->relationship(
+                        'karya',
+                        'judul',
+                        modifyQueryUsing: fn ($query) => $query->where('status', 'lolos')
+                    )
                     ->searchable()
                     ->preload()
                     ->required(),
@@ -60,7 +66,19 @@ class PublikasiKaryaForm
                         'ditarik'              => 'Ditarik',
                     ])
                     ->default('draft')
-                    ->required(),
+                    ->required()
+                    ->rules([
+                        fn (Get $get): \Closure => function (string $attribute, mixed $value, \Closure $fail) use ($get): void {
+                            if (! in_array($value, ['terjadwal', 'terbit'], true)) {
+                                return;
+                            }
+
+                            $karyaId = $get('karya_id');
+                            if (! $karyaId || Karya::whereKey($karyaId)->value('status') !== 'lolos') {
+                                $fail('Publikasi hanya dapat dijadwalkan atau diterbitkan untuk karya yang berstatus Lolos Kurasi.');
+                            }
+                        },
+                    ]),
 
                 Toggle::make('is_unggulan')
                     ->label('Karya Unggulan (Featured)')

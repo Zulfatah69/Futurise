@@ -179,9 +179,9 @@ export default function PublicLayout({
                             <input
                                 type="text"
                                 autoFocus
+                                aria-label="Cari karya, berita, video, atau flyer"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                placeholder="Cari karya inovasi kampus, berita acara, video, atau rundown flyer..."
                                 className="w-full px-3 py-1.5 text-sm bg-transparent border-0 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-0"
                             />
                             {searchQuery && (
@@ -382,7 +382,6 @@ export default function PublicLayout({
                                             onChange={(e) =>
                                                 setTicketForm({ ...ticketForm, name: e.target.value })
                                             }
-                                            placeholder="Contoh: Amanda Prameswari"
                                             className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-blue-800 bg-white dark:bg-[#07112c] text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500"
                                         />
                                     </div>
@@ -398,7 +397,6 @@ export default function PublicLayout({
                                             onChange={(e) =>
                                                 setTicketForm({ ...ticketForm, email: e.target.value })
                                             }
-                                            placeholder="nama@email.com"
                                             className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-blue-800 bg-white dark:bg-[#07112c] text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500"
                                         />
                                     </div>
@@ -437,7 +435,6 @@ export default function PublicLayout({
                                                         institution: e.target.value,
                                                     })
                                                 }
-                                                placeholder="Contoh: ITB / SMK Telkom"
                                                 className="w-full px-3 py-2 text-xs rounded-lg border border-slate-300 dark:border-blue-800 bg-white dark:bg-[#07112c] text-slate-900 dark:text-white focus:outline-none focus:ring-1 focus:ring-blue-500"
                                             />
                                         </div>

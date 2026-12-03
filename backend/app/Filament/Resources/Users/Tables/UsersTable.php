@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Users\Tables;
 
+use App\Mail\PicAccountActivatedMail;
 use App\Models\User;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
@@ -9,6 +10,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\Facades\Mail;
 
 class UsersTable
 {
@@ -70,6 +72,7 @@ class UsersTable
                     ->label('Setujui PIC')
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
+                    ->authorize('update')
                     ->requiresConfirmation()
                     ->modalHeading('Setujui akun PIC?')
                     ->modalDescription('Akun PIC akan diaktifkan setelah persetujuan.')
@@ -78,16 +81,23 @@ class UsersTable
                         && $record->account_status === 'pending_approval'
                         && $record->hasVerifiedEmail()
                     )
-                    ->action(fn (User $record) =>
+                    ->action(function (User $record): void {
                         $record->update([
                             'account_status' => 'active',
-                        ])
-                    ),
+                        ]);
+
+                        try {
+                            Mail::to($record->email)->send(new PicAccountActivatedMail($record->fresh()));
+                        } catch (\Throwable $exception) {
+                            report($exception);
+                        }
+                    }),
 
                 Action::make('deactivate')
                     ->label('Nonaktifkan')
                     ->icon('heroicon-o-no-symbol')
                     ->color('danger')
+                    ->authorize('update')
                     ->requiresConfirmation()
                     ->modalHeading('Nonaktifkan akun?')
                     ->modalDescription('Pengguna tidak akan bisa login selama akun dinonaktifkan.')
@@ -106,6 +116,7 @@ class UsersTable
                     ->label('Aktifkan Kembali')
                     ->icon('heroicon-o-check-circle')
                     ->color('success')
+                    ->authorize('update')
                     ->requiresConfirmation()
                     ->modalHeading('Aktifkan kembali akun?')
                     ->modalDescription('Pengguna akan dapat login kembali jika emailnya sudah diverifikasi.')
@@ -114,11 +125,17 @@ class UsersTable
                         && $record->account_status === 'inactive'
                         && $record->id !== auth()->id()
                     )
-                    ->action(fn (User $record) =>
+                    ->action(function (User $record): void {
                         $record->update([
                             'account_status' => 'active',
-                        ])
-                    ),
+                        ]);
+
+                        try {
+                            Mail::to($record->email)->send(new PicAccountActivatedMail($record->fresh()));
+                        } catch (\Throwable $exception) {
+                            report($exception);
+                        }
+                    }),
 
                 EditAction::make(),
             ])

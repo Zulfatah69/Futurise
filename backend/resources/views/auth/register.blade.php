@@ -3,399 +3,462 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Daftar Akun - FUTURiSE</title>
-
-    <!-- FONT KUMBH SANS (APTIKOM DESIGN SYSTEM) -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Kumbh+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
+    <title>Daftar Akun — Futurise 2026</title>
+    @include('partials.portal-styles')
     <style>
-        :root {
-            --color-primary: #2B2B5E;
-            --color-accent: #017DC7;
-            --color-success: #00CDE5;
-            --color-canvas: #FFFFFF;
-            --color-ink: #82828A;
-            --color-body: #A3C4E0;
-            --color-hairline: #E2DFEB;
-            --color-surface: #F7F7F7;
-            --font-family: 'Kumbh Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            --radius-btn: 8px;
-            --radius-card: 0px;
+        .auth-page {
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1.25rem;
+            gap: 1.5rem;
         }
 
-        * {
-            margin: 0;
+        .auth-card {
+            width: 100%;
+            max-width: 460px;
+            background-color: var(--bg-surface);
+            border: 1px solid var(--border-hairline);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            padding: 2rem;
+        }
+
+        .auth-brand {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .auth-logo {
+            height: 36px;
+            width: auto;
+            align-self: flex-start;
+        }
+
+        .auth-title {
+            font-size: 1.375rem;
+            font-weight: 700;
+            line-height: 1.25;
+        }
+
+        .auth-subtitle {
+            font-size: 0.875rem;
+            color: var(--ink-secondary);
+            margin-top: 0.25rem;
+        }
+
+        .auth-form {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .account-fieldset {
+            border: 0;
             padding: 0;
-            box-sizing: border-box;
-            font-family: var(--font-family);
-        }
-
-        body {
-            min-height: 100vh;
+            margin: 0;
             display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 35px 20px;
-            background-color: var(--color-surface);
-            background-image: 
-                radial-gradient(at 0% 0%, rgba(0, 205, 229, 0.08) 0px, transparent 50%),
-                radial-gradient(at 100% 100%, rgba(43, 43, 94, 0.12) 0px, transparent 50%);
+            flex-direction: column;
+            gap: 0.5rem;
         }
 
-        /* SHARP CARD (APTIKOM STANDARD: 0px RADIUS) */
-        .register-card {
-            width: 100%;
-            max-width: 480px;
-            background: var(--color-canvas);
-            padding: 44px 38px;
-            border-radius: var(--radius-card);
-            border: 1px solid var(--color-hairline);
-            border-top: 5px solid var(--color-primary);
-            box-shadow: 0 8px 24px rgba(43, 43, 94, 0.06);
-            position: relative;
+        .account-fieldset > legend {
+            padding: 0;
+            margin-block-end: 0.125rem;
         }
 
-        .brand-stripe {
-            position: absolute;
-            top: -5px;
-            right: 0;
-            width: 80px;
-            height: 5px;
-            background: var(--color-success);
+        .account-radio-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.625rem;
         }
 
-        .brand {
-            text-align: center;
-            margin-bottom: 26px;
+        .radio-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            min-block-size: 48px;
+            padding: 0.6875rem 0.75rem;
+            border: 1px solid var(--border-control);
+            border-radius: var(--radius-md);
+            background-color: var(--bg-surface);
+            cursor: pointer;
+            transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
         }
 
-        .brand h1 {
-            color: var(--color-primary);
-            font-size: 32px;
-            font-weight: 800;
-            letter-spacing: -1px;
-            line-height: 1.1;
+        .radio-card:hover {
+            border-color: var(--brand-navy);
         }
 
-        .brand h1 span {
-            color: var(--color-accent);
+        .radio-card:has(input:checked) {
+            border-color: var(--brand-accent);
+            background-color: var(--brand-accent-soft);
+            box-shadow: 0 0 0 2px rgba(1, 125, 199, 0.12);
         }
 
-        .brand p {
-            color: var(--color-ink);
-            font-size: 13px;
+        .radio-card input[type="radio"] {
+            margin-block-start: 0.1875rem;
+            inline-size: 16px;
+            block-size: 16px;
+            accent-color: var(--brand-navy);
+            flex-shrink: 0;
+        }
+
+        .radio-card-label {
+            display: flex;
+            flex-direction: column;
+            gap: 0.125rem;
+            cursor: pointer;
+            min-inline-size: 0;
+        }
+
+        .radio-card-title {
+            font-size: 0.8125rem;
+            font-weight: 700;
+            color: var(--ink-primary);
+            line-height: 1.3;
+        }
+
+        .radio-card-desc {
+            font-size: 0.72rem;
+            color: var(--ink-secondary);
+            line-height: 1.35;
+        }
+
+        .field-error-msg {
+            display: none;
+            font-size: 0.75rem;
             font-weight: 500;
-            margin-top: 6px;
-            text-transform: capitalize;
+            color: var(--status-danger-ink);
         }
 
-        .heading {
-            color: var(--color-primary);
-            font-size: 24px;
-            font-weight: 700;
-            letter-spacing: -0.4px;
-            margin-bottom: 6px;
-        }
-
-        .subtitle {
-            color: var(--color-ink);
-            font-size: 13px;
-            line-height: 1.6;
-            margin-bottom: 24px;
-        }
-
-        .form-group {
-            margin-bottom: 18px;
-        }
-
-        label {
+        :is(select.ui-select:user-invalid, select.ui-select.user-invalid-fallback) ~ .field-error-msg,
+        .is-field-invalid .field-error-msg {
             display: block;
-            color: var(--color-primary);
-            font-size: 13px;
-            font-weight: 700;
-            margin-bottom: 7px;
         }
 
-        input {
-            width: 100%;
-            padding: 13px 15px;
-            border: 1px solid var(--color-hairline);
-            border-radius: var(--radius-btn);
-            outline: none;
-            font-size: 14px;
-            font-family: var(--font-family);
-            color: #1A1A36;
-            background: var(--color-canvas);
-            transition: all 0.2s ease;
+        @media (max-width: 480px) {
+            .account-radio-grid {
+                grid-template-columns: 1fr;
+            }
         }
 
-        input:focus {
-            border-color: var(--color-primary);
-            box-shadow: 0 0 0 3px rgba(43, 43, 94, 0.12);
-        }
-
-        .password-wrapper {
-            position: relative;
-        }
-
-        .password-wrapper input {
-            padding-right: 46px;
-        }
-
-        .toggle-password {
-            position: absolute;
-            right: 12px;
-            top: 50%;
-            transform: translateY(-50%);
-            width: 28px;
-            height: 28px;
-            border: none;
-            background: transparent;
-            color: var(--color-ink);
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .toggle-password:hover {
-            color: var(--color-primary);
-        }
-
-        .toggle-password svg {
-            width: 18px;
-            height: 18px;
-            stroke: currentColor;
-            fill: none;
-            stroke-width: 1.8;
-        }
-
-        .error-box {
-            color: #991B1B;
-            background: #FEF2F2;
-            border-left: 4px solid #EF4444;
-            padding: 12px 16px;
-            border-radius: 4px;
-            font-size: 13px;
-            line-height: 1.5;
-            margin-bottom: 18px;
-        }
-
-        .error-box ul {
-            padding-left: 18px;
-            margin-top: 4px;
-        }
-
-        .notice-box {
-            margin-top: 18px;
-            padding: 12px 14px;
-            background: var(--color-surface);
-            border: 1px solid var(--color-hairline);
-            border-radius: 4px;
-            font-size: 12px;
-            color: var(--color-ink);
+        .auth-footer {
+            margin-top: 1.5rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--border-hairline);
             text-align: center;
-            line-height: 1.5;
+            font-size: 0.875rem;
+            color: var(--ink-secondary);
         }
 
-        /* BUTTON (APTIKOM STANDARD: 8px RADIUS, PRIMARY NAVY) */
-        .btn-submit {
-            width: 100%;
-            height: 52px;
-            border: none;
-            border-radius: var(--radius-btn);
-            background: var(--color-primary);
-            color: var(--color-canvas);
-            font-size: 16px;
-            font-weight: 700;
-            font-family: var(--font-family);
-            cursor: pointer;
-            transition: all 0.2s ease;
-            margin-top: 8px;
-            letter-spacing: 0px;
-        }
-
-        .btn-submit:hover {
-            background: #1E1E45;
-            box-shadow: 0 4px 12px rgba(43, 43, 94, 0.2);
-        }
-
-        .login-link {
-            text-align: center;
-            margin-top: 24px;
-            padding-top: 20px;
-            border-top: 1px solid var(--color-hairline);
-            color: var(--color-ink);
-            font-size: 13px;
-        }
-
-        .login-link a {
-            color: var(--color-accent);
-            font-weight: 700;
+        .auth-footer a {
+            color: var(--brand-accent);
+            font-weight: 600;
             text-decoration: none;
         }
 
-        .login-link a:hover {
+        .auth-footer a:hover {
             text-decoration: underline;
+        }
+
+        .auth-copyright {
+            font-size: 0.75rem;
+            color: var(--ink-muted);
+            text-align: center;
+        }
+
+        @media (max-width: 480px) {
+            .auth-card {
+                padding: 1.5rem;
+            }
         }
     </style>
 </head>
-
 <body>
-
-    <main class="register-card">
-        <div class="brand-stripe"></div>
-
-        <!-- BRAND -->
-        <div class="brand">
-            <h1>FUTURI<span>SE</span></h1>
-            <p>Future Innovation and Creativity</p>
-        </div>
-
-        <!-- HEADING -->
-        <h2 class="heading">Daftar Akun Baru</h2>
-        <p class="subtitle">
-            Buat akun untuk masuk ke portal FUTURiSE. Pendaftaran kompetisi/lomba dapat dilengkapi setelah akun aktif di dashboard.
-        </p>
-
-        <!-- VALIDATION ERROR -->
-        @if ($errors->any())
-            <div class="error-box">
-                <strong>Registrasi belum berhasil:</strong>
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-        <!-- REGISTER FORM -->
-        <form method="POST" action="{{ route('register') }}">
-            @csrf
-
-            <!-- NAMA LENGKAP -->
-            <div class="form-group">
-                <label for="name">Nama Lengkap <span style="color: #DC2626;">*</span></label>
-                <input
-                    type="text"
-                    id="name"
-                    name="name"
-                    value="{{ old('name') }}"
-                    required
-                    autofocus
-                    autocomplete="name"
-                >
-            </div>
-
-            <!-- EMAIL -->
-            <div class="form-group">
-                <label for="email">Alamat Email <span style="color: #DC2626;">*</span></label>
-                <input
-                    type="email"
-                    id="email"
-                    name="email"
-                    value="{{ old('email') }}"
-                    required
-                    autocomplete="email"
-                >
-            </div>
-
-            <!-- NOMOR HP / WHATSAPP -->
-            <div class="form-group">
-                <label for="phone">Nomor HP / WhatsApp <span style="color: var(--color-ink); font-weight: 400;">(Opsional)</span></label>
-                <input
-                    type="tel"
-                    id="phone"
-                    name="phone"
-                    value="{{ old('phone') }}"
-                    autocomplete="tel"
-                >
-            </div>
-
-            <!-- PASSWORD -->
-            <div class="form-group">
-                <label for="password">Kata Sandi <span style="color: #DC2626;">*</span></label>
-                <div class="password-wrapper">
-                    <input
-                        type="password"
-                        id="password"
-                        name="password"
-                        required
-                        autocomplete="new-password"
-                    >
-                    <button
-                        type="button"
-                        class="toggle-password"
-                        onclick="togglePassword('password', this)"
-                        aria-label="Tampilkan kata sandi"
-                    >
-                        <svg viewBox="0 0 24 24">
-                            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/>
-                            <circle cx="12" cy="12" r="3"/>
-                        </svg>
-                    </button>
+    <main class="auth-page">
+        <section class="auth-card" aria-labelledby="register-heading">
+            <header class="auth-brand">
+                @include('partials.brand-logo')
+                <div>
+                    <h1 id="register-heading" class="auth-title">Buat Akun Futurise</h1>
+                    <p class="auth-subtitle">Daftarkan akun untuk mengikuti rangkaian festival dan pameran karya.</p>
                 </div>
-            </div>
+            </header>
 
-            <!-- KONFIRMASI PASSWORD -->
-            <div class="form-group">
-                <label for="password_confirmation">Ulangi Kata Sandi <span style="color: #DC2626;">*</span></label>
-                <div class="password-wrapper">
-                    <input
-                        type="password"
-                        id="password_confirmation"
-                        name="password_confirmation"
-                        required
-                        autocomplete="new-password"
-                    >
-                    <button
-                        type="button"
-                        class="toggle-password"
-                        onclick="togglePassword('password_confirmation', this)"
-                        aria-label="Tampilkan kata sandi"
-                    >
-                        <svg viewBox="0 0 24 24">
-                            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/>
-                            <circle cx="12" cy="12" r="3"/>
-                        </svg>
-                    </button>
+            @if ($errors->any())
+                <div class="alert alert-error" role="alert" style="margin-bottom: 1.25rem;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+                    </svg>
+                    <div class="alert-body">
+                        <strong>Pendaftaran belum berhasil</strong>
+                        <ul>
+                            @foreach ($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
                 </div>
+            @endif
+
+            @php
+                $selectedAccountType = old('account_type', request()->query('type') === 'pic' ? 'pic' : 'public');
+                $selectedPicCategory = old('pic_category', '');
+            @endphp
+
+            <form method="POST" action="{{ route('register') }}" class="auth-form" aria-labelledby="register-heading">
+                @csrf
+
+                <fieldset class="account-fieldset">
+                    <legend class="form-label">Jenis Pendaftaran Akun <span class="req" aria-hidden="true">*</span></legend>
+                    <div class="account-radio-grid">
+                        <div class="radio-card">
+                            <input
+                                id="account_type_public"
+                                type="radio"
+                                name="account_type"
+                                value="public"
+                                @checked($selectedAccountType !== 'pic')
+                                data-account-type-radio
+                            >
+                            <label for="account_type_public" class="radio-card-label">
+                                <span class="radio-card-title">Peserta / Pengunjung</span>
+                                <span class="radio-card-desc">Tim mahasiswa, siswa, umum, atau pengunjung pameran.</span>
+                            </label>
+                        </div>
+
+                        <div class="radio-card">
+                            <input
+                                id="account_type_pic"
+                                type="radio"
+                                name="account_type"
+                                value="pic"
+                                aria-controls="picCategoryGroup"
+                                aria-expanded="{{ $selectedAccountType === 'pic' ? 'true' : 'false' }}"
+                                @checked($selectedAccountType === 'pic')
+                                data-account-type-radio
+                            >
+                            <label for="account_type_pic" class="radio-card-label">
+                                <span class="radio-card-title">PIC Institusi / Mitra</span>
+                                <span class="radio-card-desc">Koordinator kampus, sekolah, industri, atau sponsor.</span>
+                            </label>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <div id="picCategoryGroup" class="form-field" @if ($selectedAccountType !== 'pic') hidden @endif>
+                    <label for="pic_category" class="form-label">Peran PIC Institusi <span class="req" aria-hidden="true">*</span></label>
+                    <span id="pic-category-hint" class="field-hint">Akun PIC memerlukan persetujuan panitia setelah verifikasi OTP email.</span>
+                    <select
+                        id="pic_category"
+                        name="pic_category"
+                        class="ui-select"
+                        aria-describedby="pic-category-hint"
+                        data-error="pic-category-error"
+                        @if ($selectedAccountType === 'pic') required @else disabled @endif
+                    >
+                        <button type="button"><selectedcontent></selectedcontent></button>
+                        <option value="" disabled @selected($selectedPicCategory === '')>Pilih peran PIC institusi</option>
+                        @foreach (\App\Models\User::PIC_REGISTRATION_CATEGORIES as $code => $label)
+                            <option value="{{ $code }}" @selected($selectedPicCategory === $code)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <div id="pic-category-error" class="field-error-msg">Silakan pilih peran PIC institusi terlebih dahulu.</div>
+                </div>
+
+                <div class="form-field">
+                    <label for="name" class="form-label">Nama Lengkap <span class="req" aria-hidden="true">*</span></label>
+                    <input
+                        id="name"
+                        type="text"
+                        name="name"
+                        value="{{ old('name') }}"
+                        class="input-control"
+                        required
+                        autofocus
+                        autocomplete="name"
+                        enterkeyhint="next"
+                    >
+                </div>
+
+                <div class="form-field">
+                    <label for="email" class="form-label">Alamat Email <span class="req" aria-hidden="true">*</span></label>
+                    <input
+                        id="email"
+                        type="email"
+                        name="email"
+                        value="{{ old('email') }}"
+                        class="input-control"
+                        required
+                        autocomplete="username"
+                        autocorrect="off"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        enterkeyhint="next"
+                    >
+                </div>
+
+                <div class="form-field">
+                    <label for="phone" class="form-label">Nomor Telepon / WhatsApp <span class="req" aria-hidden="true">*</span></label>
+                    <span id="phone-hint" class="field-hint">Digunakan untuk koordinasi informasi festival dan OTP.</span>
+                    <input
+                        id="phone"
+                        type="tel"
+                        name="phone"
+                        value="{{ old('phone') }}"
+                        class="input-control"
+                        aria-describedby="phone-hint"
+                        required
+                        autocomplete="tel"
+                        inputmode="tel"
+                        autocorrect="off"
+                        autocapitalize="none"
+                        spellcheck="false"
+                        enterkeyhint="next"
+                    >
+                </div>
+
+                <div class="form-field">
+                    <label for="password" class="form-label">Kata Sandi <span class="req" aria-hidden="true">*</span></label>
+                    <span id="password-hint" class="field-hint">Minimal 8 karakter.</span>
+                    <div class="password-wrap">
+                        <input
+                            id="password"
+                            type="password"
+                            name="password"
+                            class="input-control"
+                            aria-describedby="password-hint"
+                            minlength="8"
+                            required
+                            autocomplete="new-password"
+                            enterkeyhint="next"
+                        >
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            data-toggle-password="password"
+                            aria-label="Tampilkan kata sandi"
+                            aria-pressed="false"
+                        >
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-field">
+                    <label for="password_confirmation" class="form-label">Konfirmasi Kata Sandi <span class="req" aria-hidden="true">*</span></label>
+                    <div class="password-wrap">
+                        <input
+                            id="password_confirmation"
+                            type="password"
+                            name="password_confirmation"
+                            class="input-control"
+                            minlength="8"
+                            required
+                            autocomplete="new-password"
+                            enterkeyhint="done"
+                        >
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            data-toggle-password="password_confirmation"
+                            aria-label="Tampilkan konfirmasi kata sandi"
+                            aria-pressed="false"
+                        >
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-lg" style="width: 100%; margin-top: 0.25rem;">
+                    Buat Akun
+                </button>
+            </form>
+
+            <div class="auth-footer">
+                Sudah memiliki akun? <a href="{{ route('login') }}">Masuk di sini</a>
             </div>
+        </section>
 
-            <!-- SUBMIT BUTTON -->
-            <button type="submit" class="btn-submit">
-                Daftar & Kirim Kode OTP
-            </button>
-
-            <div class="notice-box" style="display: flex; align-items: center; gap: 8px;">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; color: var(--color-primary);"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                <span>Kode OTP verifikasi 6-digit akan dikirim ke alamat email Anda.</span>
-            </div>
-        </form>
-
-        <!-- LOGIN LINK -->
-        <div class="login-link">
-            Sudah memiliki akun?
-            <a href="{{ route('login') }}">
-                Masuk sekarang
-            </a>
-        </div>
+        <p class="auth-copyright">&copy; {{ date('Y') }} Futurise — Future Innovation and Technology Festival</p>
     </main>
 
+    @include('partials.portal-scripts')
     <script>
-        function togglePassword(inputId, button) {
-            const input = document.getElementById(inputId);
-            const isHidden = input.type === 'password';
-            input.type = isHidden ? 'text' : 'password';
+        document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const input = document.getElementById(btn.dataset.togglePassword);
+                if (!input) return;
+                const show = input.type === 'password';
+                input.type = show ? 'text' : 'password';
+                btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+                btn.setAttribute('aria-label', show ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+            });
+        });
 
-            button.innerHTML = isHidden
-                ? `<svg viewBox="0 0 24 24"><path d="M3 3l18 18"/><path d="M10.6 10.6a2 2 0 002.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0112 5c6.4 0 10 7 10 7a14.7 14.7 0 01-3.1 3.9"/><path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.2 0 2.3-.2 3.3-.6"/></svg>`
-                : `<svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>`;
+        const accountRadios = document.querySelectorAll('[data-account-type-radio]');
+        const picRadio = document.getElementById('account_type_pic');
+        const picGroup = document.getElementById('picCategoryGroup');
+        const picSelect = document.getElementById('pic_category');
+
+        const linkSelectError = (el, shown) => {
+            const errorId = el?.dataset?.error;
+            if (!errorId) return;
+            const ids = (el.getAttribute('aria-describedby') || '')
+                .split(/\s+/)
+                .filter((id) => id && id !== errorId);
+            if (shown) ids.push(errorId);
+            if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+            else el.removeAttribute('aria-describedby');
+        };
+
+        const syncPicCategoryVisibility = () => {
+            if (!picGroup || !picSelect) return;
+            const isPic = Boolean(picRadio && picRadio.checked);
+            picGroup.hidden = !isPic;
+            picSelect.disabled = !isPic;
+            picSelect.required = isPic;
+            if (picRadio) {
+                picRadio.setAttribute('aria-expanded', isPic ? 'true' : 'false');
+            }
+            if (!isPic) {
+                picSelect.setAttribute('aria-invalid', 'false');
+                picSelect.classList.remove('user-invalid-fallback');
+                picGroup.classList.remove('is-field-invalid');
+                linkSelectError(picSelect, false);
+            }
+        };
+
+        if (picSelect) {
+            picSelect.setAttribute('aria-invalid', 'false');
+            const syncPicValidation = () => {
+                if (picSelect.disabled) return;
+                const invalid = !picSelect.validity.valid;
+                picSelect.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+                picSelect.classList.toggle('user-invalid-fallback', invalid);
+                picGroup?.classList.toggle('is-field-invalid', invalid);
+                linkSelectError(picSelect, invalid);
+            };
+            picSelect.addEventListener('invalid', syncPicValidation);
+            picSelect.addEventListener('change', syncPicValidation);
+            picSelect.addEventListener('blur', () => {
+                if (picSelect.matches(':user-invalid')) syncPicValidation();
+            });
         }
-    </script>
 
+        accountRadios.forEach((radio) => {
+            radio.addEventListener('change', syncPicCategoryVisibility);
+        });
+        syncPicCategoryVisibility();
+    </script>
 </body>
 </html>
