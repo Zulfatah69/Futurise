@@ -1,22 +1,4 @@
-import Image from "next/image";
 import Link from "next/link";
-
-function getBackendBaseUrl(): string {
-  if (process.env.NEXT_PUBLIC_BACKEND_URL) {
-    return process.env.NEXT_PUBLIC_BACKEND_URL.replace(/\/+$/, "");
-  }
-
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL;
-  if (apiUrl) {
-    try {
-      return new URL(apiUrl).origin;
-    } catch {
-      // Abaikan jika format URL relatif/tidak valid dan gunakan fallback lokal.
-    }
-  }
-
-  return "http://localhost:8000";
-}
 
 // 1. DATA DUMMY BERITA (Nanti bisa diganti dari API Laravel)
 const newsList = [
@@ -75,8 +57,6 @@ const youtubeVideos = [
 ];
 
 export default function HomePage() {
-  const backendUrl = getBackendBaseUrl();
-
   return (
     <div className="min-h-screen bg-[#F4F7FA] text-slate-800 flex flex-col">
       {/* NAVBAR */}
@@ -108,7 +88,7 @@ export default function HomePage() {
           {/* Tombol Masuk mengarah ke Login */}
           <div className="flex items-center gap-3">
             <a
-              href={`${backendUrl}/login`}
+              href="http://127.0.0.1:8000/login"
               className="px-5 py-2 rounded-lg bg-[#23275B] hover:bg-[#191c44] text-white text-sm font-semibold transition shadow-sm"
             >
               Masuk
@@ -131,14 +111,9 @@ export default function HomePage() {
               {/* Kolom Kiri: Poster Gambar Event */}
               <div className="lg:col-span-5 flex justify-center">
                 <div className="w-full max-w-sm rounded-xl overflow-hidden shadow-md border border-slate-200 bg-[#0A194E]">
-                  <Image
+                  <img
                     src="/images/poster.jpeg"
                     alt="Poster Event Futurise Connect"
-                    width={1080}
-                    height={1350}
-                    sizes="(max-width: 1024px) 100vw, 384px"
-                    fetchPriority="high"
-                    loading="eager"
                     className="w-full h-auto object-cover"
                   />
                 </div>
@@ -184,7 +159,7 @@ export default function HomePage() {
                 {/* Tombol Aksi */}
                 <div className="pt-2 flex flex-wrap gap-3">
                   <a
-                    href={`${backendUrl}/register`}
+                    href="http://127.0.0.1:8000/register"
                     className="px-6 py-3 rounded-lg bg-[#23275B] hover:bg-[#191c44] text-white text-sm font-semibold transition"
                   >
                     Daftar Sekarang
@@ -229,14 +204,11 @@ export default function HomePage() {
                     <div className="w-[30%] bg-[#00B4D8]" />
                   </div>
 
-                  <div className="relative h-48 w-full overflow-hidden bg-slate-200">
-                    <Image
+                  <div className="h-48 w-full overflow-hidden bg-slate-200">
+                    <img
                       src={item.image}
                       alt={item.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      loading="lazy"
-                      className="object-cover hover:scale-105 transition duration-300"
+                      className="w-full h-full object-cover hover:scale-105 transition duration-300"
                     />
                   </div>
 
@@ -305,13 +277,10 @@ export default function HomePage() {
                 >
                   {/* Thumbnail Otomatis dari YouTube */}
                   <div className="relative aspect-video bg-slate-900 overflow-hidden">
-                    <Image
+                    <img
                       src={`https://img.youtube.com/vi/${video.youtubeId}/hqdefault.jpg`}
                       alt={video.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      loading="lazy"
-                      className="object-cover opacity-90 group-hover:scale-105 group-hover:opacity-100 transition duration-300"
+                      className="w-full h-full object-cover opacity-90 group-hover:scale-105 group-hover:opacity-100 transition duration-300"
                     />
 
                     {/* Overlay Gelap + Tombol Play YouTube */}
