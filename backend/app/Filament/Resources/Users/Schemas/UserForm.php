@@ -31,8 +31,12 @@ class UserForm
                 Select::make('pic_category')
                     ->label('Kategori PIC')
                     ->options([
-                        'kampus-sekolah' => 'Kampus / Sekolah',
-                        'industri-sponsor' => 'Industri / Sponsor',
+                        'pic-kampus' => 'PIC Kampus / Perguruan Tinggi',
+                        'pic-sekolah' => 'PIC Sekolah / SMA / SMK',
+                        'pic-industri' => 'PIC Industri / Mitra',
+                        'pic-sponsor' => 'PIC Sponsor Resmi',
+                        'kampus-sekolah' => 'Kampus / Sekolah (Legacy)',
+                        'industri-sponsor' => 'Industri / Sponsor (Legacy)',
                         'publikasi' => 'Publikasi',
                         'registrasi-layanan' => 'Registrasi / Layanan',
                     ]),

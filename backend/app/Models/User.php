@@ -53,6 +53,18 @@ class User extends Authenticatable implements FilamentUser, HasAppAuthentication
     ];
 
     /**
+     * Kategori PIC yang dapat didaftarkan mandiri dan menunggu persetujuan panitia.
+     *
+     * @var array<string, string>
+     */
+    public const PIC_REGISTRATION_CATEGORIES = [
+        'pic-kampus'   => 'PIC Kampus / Perguruan Tinggi',
+        'pic-sekolah'  => 'PIC Sekolah / SMA / SMK',
+        'pic-industri' => 'PIC Industri / Mitra',
+        'pic-sponsor'  => 'PIC Sponsor Resmi',
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

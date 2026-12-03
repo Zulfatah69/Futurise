@@ -16,6 +16,8 @@ Route::prefix('v1')->group(function () {
     // ── Autentikasi Publik (Tahap 1: Registrasi Akun + Rate Limiting) ────────
     Route::middleware('throttle:10,1')->group(function () {
         Route::post('/auth/register', [AuthController::class, 'register']);
+        Route::post('/auth/verify-otp', [AuthController::class, 'verifyOtp']);
+        Route::post('/auth/resend-otp', [AuthController::class, 'resendOtp']);
         Route::post('/auth/login', [AuthController::class, 'login']);
         Route::post('/auth/forgot-password', [AuthController::class, 'forgotPassword']);
         Route::post('/auth/reset-password', [AuthController::class, 'resetPassword']);

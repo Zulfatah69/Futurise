@@ -60,6 +60,9 @@ class OtpController extends Controller
         // Aktifkan akun (dari pending_approval ke active jika bukan PIC)
         if ($user->account_type !== 'pic') {
             $user->update(['account_status' => 'active']);
+        } elseif ($user->account_status !== 'active') {
+            return redirect()->route('account.pending')
+                ->with('status', 'Email berhasil diverifikasi! Akun PIC Anda kini menunggu persetujuan panitia.');
         }
 
         return redirect()->intended(route('dashboard', absolute: false))
