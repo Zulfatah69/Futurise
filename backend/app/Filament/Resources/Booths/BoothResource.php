@@ -19,13 +19,15 @@ class BoothResource extends Resource
 {
     protected static ?string $model = Booth::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingStorefront;
 
     protected static ?string $recordTitleAttribute = 'kode';
 
-    protected static ?string $navigationLabel = 'Booth';
+    protected static ?string $navigationLabel = 'Booth Pameran';
     
     protected static ?string $modelLabel = 'Booth';
+
+    protected static ?string $pluralModelLabel = 'Booth Pameran';
     public static function form(Schema $schema): Schema
     {
         return BoothForm::configure($schema);

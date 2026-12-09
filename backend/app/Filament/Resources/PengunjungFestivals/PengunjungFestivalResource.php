@@ -19,13 +19,13 @@ class PengunjungFestivalResource extends Resource
 {
     protected static ?string $model = PengunjungFestival::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTicket;
 
     protected static ?string $recordTitleAttribute = 'kode_tiket';
 
-    protected static ?string $navigationLabel = 'Pendaftaran Festival';
+    protected static ?string $navigationLabel = 'Tiket & Pendaftaran';
     protected static ?string $modelLabel = 'Pendaftaran Festival';
-    protected static ?string $pluralModelLabel = 'Pendaftaran Festival';
+    protected static ?string $pluralModelLabel = 'Tiket & Pendaftaran';
 
     public static function form(Schema $schema): Schema
     {

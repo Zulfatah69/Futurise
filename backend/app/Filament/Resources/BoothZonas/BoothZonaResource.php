@@ -18,7 +18,13 @@ class BoothZonaResource extends Resource
 {
     protected static ?string $model = BoothZona::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static ?string $navigationLabel = 'Zona Booth';
+
+    protected static ?string $modelLabel = 'Zona Booth';
+
+    protected static ?string $pluralModelLabel = 'Zona Booth';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedMap;
 
     protected static ?string $recordTitleAttribute = 'nama';
 
