@@ -1,14 +1,22 @@
 <?php
 
+use App\Http\Controllers\Api\v1\AssessmentController;
 use App\Http\Controllers\Api\v1\AuthController;
+use App\Http\Controllers\Api\v1\BoothController;
 use App\Http\Controllers\Api\v1\CommitteeController;
 use App\Http\Controllers\Api\v1\CommitteeTaskController;
 use App\Http\Controllers\Api\v1\DivisionController;
 use App\Http\Controllers\Api\v1\FestivalController;
 use App\Http\Controllers\Api\v1\InstitutionController;
+use App\Http\Controllers\Api\v1\JuriController;
+use App\Http\Controllers\Api\v1\KriteriaPenilaianController;
+use App\Http\Controllers\Api\v1\LocationScheduleController;
 use App\Http\Controllers\Api\v1\ParticipantController;
 use App\Http\Controllers\Api\v1\PublicationController;
+use App\Http\Controllers\Api\v1\SponsorPartnerController;
+use App\Http\Controllers\Api\v1\VisitorController;
 use App\Http\Controllers\Api\v1\WorkController;
+use App\Http\Controllers\Api\v1\WorkPartnershipController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -37,6 +45,16 @@ Route::prefix('v1')->group(function () {
     Route::get('/festivals/{idOrSlug}', [FestivalController::class, 'show']);
     Route::get('/festivals/{id}/periods', [FestivalController::class, 'getPeriods']);
     Route::get('/festivals/{id}/categories', [FestivalController::class, 'getCategories']);
+
+    // ── Lokasi, Jadwal, Sponsor, Mitra, Registrasi & Interaksi Publik (Dev 2) ─
+    Route::get('/public/locations', [LocationScheduleController::class, 'publicLocations']);
+    Route::get('/public/schedules', [LocationScheduleController::class, 'publicSchedules']);
+    Route::get('/public/sponsors', [SponsorPartnerController::class, 'publicSponsors']);
+    Route::get('/public/partners', [SponsorPartnerController::class, 'publicPartners']);
+    Route::get('/public/work-partnerships', [WorkPartnershipController::class, 'publicIndex']);
+    Route::post('/visitor-registrations', [VisitorController::class, 'register'])->middleware('throttle:20,1');
+    Route::get('/works/{karya}/interactions', [VisitorController::class, 'indexWorkInteractions']);
+    Route::post('/works/{karya}/interactions', [VisitorController::class, 'storeWorkInteraction'])->middleware('throttle:30,1');
 
     // ── Protected Routes (Sanctum Bearer Token) ──────────────────────────────
     Route::middleware('auth:sanctum')->group(function () {
@@ -122,5 +140,122 @@ Route::prefix('v1')->group(function () {
         Route::delete('/committee-tasks/{task}', [CommitteeTaskController::class, 'destroy']);
         Route::post('/committee-tasks/{task}/check-in', [CommitteeTaskController::class, 'checkIn']);
         Route::post('/committee-tasks/{task}/complete', [CommitteeTaskController::class, 'complete']);
+
+        // ── Fitur 1: Juri, Kriteria & Penilaian Karya (Dev 2) ─────────────────
+        Route::get('/judges', [JuriController::class, 'index']);
+        Route::post('/judges', [JuriController::class, 'store']);
+        Route::get('/judges/{juri}', [JuriController::class, 'show']);
+        Route::match(['put', 'patch'], '/judges/{juri}', [JuriController::class, 'update']);
+        Route::delete('/judges/{juri}', [JuriController::class, 'destroy']);
+
+        Route::get('/festivals/{festival}/judging-criteria', [KriteriaPenilaianController::class, 'index']);
+        Route::post('/festivals/{festival}/judging-criteria', [KriteriaPenilaianController::class, 'store']);
+        Route::get('/judging-criteria', [KriteriaPenilaianController::class, 'index']);
+        Route::post('/judging-criteria', [KriteriaPenilaianController::class, 'store']);
+        Route::get('/judging-criteria/{kriteriaPenilaian}', [KriteriaPenilaianController::class, 'show']);
+        Route::match(['put', 'patch'], '/judging-criteria/{kriteriaPenilaian}', [KriteriaPenilaianController::class, 'update']);
+        Route::delete('/judging-criteria/{kriteriaPenilaian}', [KriteriaPenilaianController::class, 'destroy']);
+
+        Route::get('/judge-schedules', [JuriController::class, 'listSchedules']);
+        Route::post('/judge-schedules', [JuriController::class, 'assignSchedule']);
+        Route::delete('/judge-schedules', [JuriController::class, 'unassignSchedule']);
+
+        Route::get('/judge/works', [AssessmentController::class, 'judgeWorks']);
+        Route::get('/assessments', [AssessmentController::class, 'index']);
+        Route::post('/assessments', [AssessmentController::class, 'store']);
+        Route::get('/assessments/{penilaian}', [AssessmentController::class, 'show']);
+        Route::match(['put', 'patch'], '/assessments/{penilaian}', [AssessmentController::class, 'update']);
+        Route::post('/assessments/{penilaian}/finalize', [AssessmentController::class, 'finalize']);
+        Route::post('/assessments/{penilaian}/lock', [AssessmentController::class, 'finalize']);
+
+        // ── Fitur 2: Lokasi & Jadwal Acara (Dev 2) ────────────────────────────
+        Route::get('/locations', [LocationScheduleController::class, 'indexLocations']);
+        Route::post('/locations', [LocationScheduleController::class, 'storeLocation']);
+        Route::get('/locations/{lokasi}', [LocationScheduleController::class, 'showLocation']);
+        Route::match(['put', 'patch'], '/locations/{lokasi}', [LocationScheduleController::class, 'updateLocation']);
+        Route::delete('/locations/{lokasi}', [LocationScheduleController::class, 'destroyLocation']);
+
+        Route::get('/schedules', [LocationScheduleController::class, 'indexSchedules']);
+        Route::post('/schedules', [LocationScheduleController::class, 'storeSchedule']);
+        Route::get('/schedules/{jadwal}', [LocationScheduleController::class, 'showSchedule']);
+        Route::match(['put', 'patch'], '/schedules/{jadwal}', [LocationScheduleController::class, 'updateSchedule']);
+        Route::delete('/schedules/{jadwal}', [LocationScheduleController::class, 'destroySchedule']);
+
+        // ── Fitur 3 & 4: Sponsor & Mitra (Dev 2) ──────────────────────────────
+        Route::get('/sponsors', [SponsorPartnerController::class, 'indexSponsors']);
+        Route::post('/sponsors', [SponsorPartnerController::class, 'storeSponsor']);
+        Route::get('/sponsors/{sponsor}', [SponsorPartnerController::class, 'showSponsor']);
+        Route::match(['put', 'patch'], '/sponsors/{sponsor}', [SponsorPartnerController::class, 'updateSponsor']);
+        Route::delete('/sponsors/{sponsor}', [SponsorPartnerController::class, 'destroySponsor']);
+
+        Route::get('/festivals/{festival}/sponsors', [SponsorPartnerController::class, 'indexFestivalSponsors']);
+        Route::post('/festivals/{festival}/sponsors', [SponsorPartnerController::class, 'attachFestivalSponsor']);
+        Route::match(['put', 'patch'], '/festivals/{festival}/sponsors/{sponsor}', [SponsorPartnerController::class, 'updateFestivalSponsor']);
+        Route::delete('/festivals/{festival}/sponsors/{sponsor}', [SponsorPartnerController::class, 'detachFestivalSponsor']);
+
+        Route::get('/partners', [SponsorPartnerController::class, 'indexPartners']);
+        Route::post('/partners', [SponsorPartnerController::class, 'storePartner']);
+        Route::get('/partners/{mitra}', [SponsorPartnerController::class, 'showPartner']);
+        Route::match(['put', 'patch'], '/partners/{mitra}', [SponsorPartnerController::class, 'updatePartner']);
+        Route::delete('/partners/{mitra}', [SponsorPartnerController::class, 'destroyPartner']);
+
+        Route::get('/festivals/{festival}/partners', [SponsorPartnerController::class, 'indexFestivalPartners']);
+        Route::post('/festivals/{festival}/partners', [SponsorPartnerController::class, 'attachFestivalPartner']);
+        Route::match(['put', 'patch'], '/festivals/{festival}/partners/{mitra}', [SponsorPartnerController::class, 'updateFestivalPartner']);
+        Route::delete('/festivals/{festival}/partners/{mitra}', [SponsorPartnerController::class, 'detachFestivalPartner']);
+
+        Route::get('/partners/{mitra}/contacts', [SponsorPartnerController::class, 'indexPartnerContacts']);
+        Route::post('/partners/{mitra}/contacts', [SponsorPartnerController::class, 'storePartnerContact']);
+        Route::match(['put', 'patch'], '/partners/{mitra}/contacts/{kontak}', [SponsorPartnerController::class, 'updatePartnerContact']);
+        Route::delete('/partners/{mitra}/contacts/{kontak}', [SponsorPartnerController::class, 'destroyPartnerContact']);
+
+        // ── Fitur 5: Zona Booth, Booth & Penghuni (Dev 2) ─────────────────────
+        Route::get('/booth-zones', [BoothController::class, 'indexZones']);
+        Route::post('/booth-zones', [BoothController::class, 'storeZone']);
+        Route::get('/booth-zones/{zona}', [BoothController::class, 'showZone']);
+        Route::match(['put', 'patch'], '/booth-zones/{zona}', [BoothController::class, 'updateZone']);
+        Route::delete('/booth-zones/{zona}', [BoothController::class, 'destroyZone']);
+
+        Route::get('/booths', [BoothController::class, 'indexBooths']);
+        Route::post('/booths', [BoothController::class, 'storeBooth']);
+        Route::get('/booths/{booth}', [BoothController::class, 'showBooth']);
+        Route::match(['put', 'patch'], '/booths/{booth}', [BoothController::class, 'updateBooth']);
+        Route::delete('/booths/{booth}', [BoothController::class, 'destroyBooth']);
+
+        Route::get('/booths/{booth}/occupants', [BoothController::class, 'indexOccupants']);
+        Route::post('/booths/{booth}/occupants', [BoothController::class, 'allocateOccupant']);
+        Route::delete('/booths/{booth}/occupants/{occupant}', [BoothController::class, 'removeOccupant']);
+        Route::post('/booth-occupants/{occupant}/check-in', [BoothController::class, 'checkInOccupant']);
+
+        // ── Fitur 6: Pengunjung, Check-in/out & Interaksi Karya (Dev 2) ───────
+        Route::get('/visitor-registrations', [VisitorController::class, 'indexRegistrations']);
+        Route::get('/visitor-registrations/{registration}', [VisitorController::class, 'showRegistration']);
+        Route::get('/visitor-registrations/{registration}/qr', [VisitorController::class, 'showQr']);
+
+        Route::post('/visits/check-in', [VisitorController::class, 'checkIn']);
+        Route::post('/visits/check-out', [VisitorController::class, 'checkOut']);
+        Route::get('/visits', [VisitorController::class, 'indexVisits']);
+        Route::get('/festivals/{festival}/visitor-statistics', [VisitorController::class, 'statistics']);
+
+        Route::patch('/interactions/{interaksi}/moderate', [VisitorController::class, 'moderateInteraction']);
+        Route::delete('/interactions/{interaksi}', [VisitorController::class, 'destroyInteraction']);
+
+        // ── Fitur 7: Kolaborasi Karya & Tindak Lanjut H+30 (Dev 2) ────────────
+        Route::get('/work-partnerships-summary', [WorkPartnershipController::class, 'summary']);
+        Route::get('/work-partnerships', [WorkPartnershipController::class, 'index']);
+        Route::post('/work-partnerships', [WorkPartnershipController::class, 'store']);
+        Route::get('/work-partnerships/{partnership}', [WorkPartnershipController::class, 'show']);
+        Route::match(['put', 'patch'], '/work-partnerships/{partnership}', [WorkPartnershipController::class, 'update']);
+        Route::delete('/work-partnerships/{partnership}', [WorkPartnershipController::class, 'destroy']);
+
+        Route::get('/work-partnerships/{partnership}/contributions', [WorkPartnershipController::class, 'indexContributions']);
+        Route::post('/work-partnerships/{partnership}/contributions', [WorkPartnershipController::class, 'storeContribution']);
+        Route::match(['put', 'patch'], '/work-partnerships/{partnership}/contributions/{contribution}', [WorkPartnershipController::class, 'updateContribution']);
+        Route::delete('/work-partnerships/{partnership}/contributions/{contribution}', [WorkPartnershipController::class, 'destroyContribution']);
+
+        Route::get('/work-partnerships/{partnership}/outcomes', [WorkPartnershipController::class, 'indexOutcomes']);
+        Route::post('/work-partnerships/{partnership}/outcomes', [WorkPartnershipController::class, 'storeOutcome']);
+        Route::match(['put', 'patch'], '/work-partnerships/{partnership}/outcomes/{outcome}', [WorkPartnershipController::class, 'updateOutcome']);
+        Route::delete('/work-partnerships/{partnership}/outcomes/{outcome}', [WorkPartnershipController::class, 'destroyOutcome']);
     });
 });
