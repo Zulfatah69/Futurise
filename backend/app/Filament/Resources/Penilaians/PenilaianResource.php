@@ -22,7 +22,7 @@ class PenilaianResource extends Resource
     protected static ?string $modelLabel = 'Penilaian';
     protected static ?string $pluralModelLabel = 'Penilaian Karya';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentCheck;
 
     protected static ?string $recordTitleAttribute = 'id';
 

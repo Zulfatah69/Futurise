@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Booth;
 use App\Models\BoothPenghuni;
 use App\Models\BoothZona;
+use App\Models\KebutuhanTeknisBooth;
 use App\Models\Lokasi;
 use App\Services\BoothService;
 use Illuminate\Http\JsonResponse;
@@ -317,5 +318,93 @@ class BoothController extends Controller
         } catch (DomainException $e) {
             return $this->domainErrorResponse($e);
         }
+    }
+
+    // ── TECHNICAL REQUIREMENTS (KEBUTUHAN TEKNIS BOOTH — UAT 04) ──────────────
+
+    public function indexTechnicalRequirements(Request $request, Booth $booth): JsonResponse
+    {
+        if (! $this->hasAllowedRole($request, self::VIEW_ROLES)) {
+            return $this->forbiddenResponse();
+        }
+
+        return $this->jsonResponse(
+            true,
+            'Daftar kebutuhan teknis booth berhasil dimuat.',
+            $booth->kebutuhanTeknis()->orderByDesc('created_at')->get()
+        );
+    }
+
+    public function storeTechnicalRequirement(Request $request, Booth $booth): JsonResponse
+    {
+        if (! $this->hasAllowedRole($request, ['super-admin', 'ketua-pelaksana', 'venue-teknis', 'industri-sponsor', 'pic-kampus', 'pic-industri', 'pic-sponsor'])) {
+            return $this->forbiddenResponse();
+        }
+
+        $validated = $request->validate([
+            'booth_penghuni_id' => ['nullable', 'integer', 'exists:booth_penghuni,id'],
+            'perangkat'         => ['required', 'string', 'max:150'],
+            'jumlah'            => ['sometimes', 'integer', 'min:1'],
+            'daya_watt'         => ['sometimes', 'integer', 'min:0'],
+            'butuh_internet'    => ['sometimes', 'boolean'],
+            'area_demo'         => ['nullable', 'string', 'max:150'],
+            'kebutuhan_khusus'  => ['nullable', 'string', 'max:255'],
+            'status'            => ['sometimes', Rule::in(['diajukan', 'disetujui', 'tersedia', 'ditolak'])],
+        ]);
+
+        // Non-venue roles selalu membuat dengan status 'diajukan'
+        if (! $this->hasAllowedRole($request, self::MANAGE_ROLES)) {
+            $validated['status'] = 'diajukan';
+        }
+
+        $req = $booth->kebutuhanTeknis()->create($validated);
+
+        return $this->jsonResponse(true, 'Kebutuhan teknis booth berhasil ditambahkan.', $req, null, 201);
+    }
+
+    public function updateTechnicalRequirement(
+        Request $request,
+        Booth $booth,
+        KebutuhanTeknisBooth $requirement
+    ): JsonResponse {
+        if (! $this->hasAllowedRole($request, self::MANAGE_ROLES)) {
+            return $this->forbiddenResponse();
+        }
+
+        if ((int) $requirement->booth_id !== (int) $booth->id) {
+            return $this->jsonResponse(false, 'Kebutuhan teknis bukan milik booth ini.', null, null, 404);
+        }
+
+        $validated = $request->validate([
+            'perangkat'        => ['sometimes', 'required', 'string', 'max:150'],
+            'jumlah'           => ['sometimes', 'integer', 'min:1'],
+            'daya_watt'        => ['sometimes', 'integer', 'min:0'],
+            'butuh_internet'   => ['sometimes', 'boolean'],
+            'area_demo'        => ['nullable', 'string', 'max:150'],
+            'kebutuhan_khusus' => ['nullable', 'string', 'max:255'],
+            'status'           => ['sometimes', Rule::in(['diajukan', 'disetujui', 'tersedia', 'ditolak'])],
+        ]);
+
+        $requirement->update($validated);
+
+        return $this->jsonResponse(true, 'Kebutuhan teknis booth berhasil diperbarui.', $requirement->fresh());
+    }
+
+    public function destroyTechnicalRequirement(
+        Request $request,
+        Booth $booth,
+        KebutuhanTeknisBooth $requirement
+    ): JsonResponse {
+        if (! $this->hasAllowedRole($request, self::MANAGE_ROLES)) {
+            return $this->forbiddenResponse();
+        }
+
+        if ((int) $requirement->booth_id !== (int) $booth->id) {
+            return $this->jsonResponse(false, 'Kebutuhan teknis bukan milik booth ini.', null, null, 404);
+        }
+
+        $requirement->delete();
+
+        return $this->jsonResponse(true, 'Kebutuhan teknis booth berhasil dihapus.');
     }
 }

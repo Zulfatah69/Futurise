@@ -12,9 +12,16 @@ use Illuminate\Support\Facades\DB;
 
 class BoothService
 {
+    public function __construct(
+        protected ?AuditLogService $auditLogService = null
+    ) {
+        $this->auditLogService ??= app(AuditLogService::class);
+    }
+
     /**
      * Alokasikan penghuni (tepat 1 dari karya, sponsor, atau mitra) ke booth.
-     * Menegakkan BR-03 (maksimal 2 karya dari kampus yang sama dalam 1 booth kampus)
+     * Menegakkan BR-03 (maksimal 2 karya dari kampus yang sama dalam 1 booth kampus),
+     * BR-04 (sponsor sekaligus exhibitor tidak menggandakan booth aktif pada festival sama),
      * dan BR-05 (anti bentrok/double-booking booth).
      *
      * @param  array<string, mixed>  $data
@@ -80,6 +87,38 @@ class BoothService
 
             $status = (string) ($data['status'] ?? $existing?->status ?? 'dipesan');
 
+            // BR-04 & UAT 04: Organisasi sponsor sekaligus exhibitor tidak boleh menggandakan booth aktif pada edisi festival sama
+            if (! in_array($status, ['batal', 'selesai'], true) && ($sponsorId !== null || $mitraId !== null)) {
+                $normalizedOrg = $this->normalizeInstitution($defaultName);
+
+                $duplicateOrgBooth = BoothPenghuni::query()
+                    ->with(['sponsor:id,nama', 'mitra:id,nama'])
+                    ->whereHas('booth', fn ($q) => $q->where('festival_id', $lockedBooth->festival_id))
+                    ->where('booth_id', '!=', $lockedBooth->id)
+                    ->whereNotIn('status', ['batal', 'selesai'])
+                    ->when($existing !== null, fn ($q) => $q->where('id', '!=', $existing->id))
+                    ->where(function ($q) use ($sponsorId, $mitraId, $normalizedOrg): void {
+                        if ($sponsorId !== null) {
+                            $q->orWhere('sponsor_id', $sponsorId);
+                        }
+                        if ($mitraId !== null) {
+                            $q->orWhere('mitra_id', $mitraId);
+                        }
+                        if ($normalizedOrg !== '') {
+                            $q->orWhereHas('sponsor', fn ($s) => $s->whereRaw('LOWER(TRIM(nama)) = ?', [$normalizedOrg]))
+                                ->orWhereHas('mitra', fn ($m) => $m->whereRaw('LOWER(TRIM(nama)) = ?', [$normalizedOrg]));
+                        }
+                    })
+                    ->exists();
+
+                if ($duplicateOrgBooth) {
+                    throw new DomainException(
+                        'Organisasi sponsor/exhibitor ini sudah memiliki alokasi booth aktif pada festival ini (BR-04 melarang penggandaan booth).',
+                        409
+                    );
+                }
+            }
+
             if (! in_array($status, ['batal', 'selesai'], true)) {
                 $overlaps = BoothPenghuni::query()
                     ->with('karya.submitter')
@@ -125,6 +164,14 @@ class BoothService
 
             $this->syncBoothStatus($lockedBooth);
 
+            $this->auditLogService->record(
+                $existing ? 'booth_occupant.updated' : 'booth_occupant.allocated',
+                $occupant,
+                null,
+                $occupant->only(['booth_id', 'karya_id', 'sponsor_id', 'mitra_id', 'nama_tampil', 'tanggal', 'status']),
+                "Alokasi penghuni '{$occupant->nama_tampil}' pada booth {$lockedBooth->kode}."
+            );
+
             return $occupant;
         });
     }
@@ -153,6 +200,14 @@ class BoothService
 
             $this->syncBoothStatus($lockedBooth);
 
+            $this->auditLogService->record(
+                'booth_occupant.checked_in',
+                $lockedOccupant,
+                ['status' => 'dipesan'],
+                ['status' => 'check_in', 'booth_id' => $lockedBooth->id],
+                "Check-in penghuni '{$lockedOccupant->nama_tampil}' di booth {$lockedBooth->kode}."
+            );
+
             return $lockedOccupant->fresh(['booth', 'karya', 'sponsor', 'mitra']);
         });
     }
@@ -164,8 +219,17 @@ class BoothService
     {
         DB::transaction(function () use ($occupant): void {
             $lockedBooth = Booth::whereKey($occupant->booth_id)->lockForUpdate()->firstOrFail();
+            $snapshot = $occupant->only(['id', 'booth_id', 'nama_tampil', 'status']);
             $occupant->delete();
             $this->syncBoothStatus($lockedBooth);
+
+            $this->auditLogService->record(
+                'booth_occupant.removed',
+                'BoothPenghuni',
+                $snapshot,
+                null,
+                "Alokasi penghuni '{$snapshot['nama_tampil']}' dihapus dari booth {$lockedBooth->kode}."
+            );
         });
     }
 

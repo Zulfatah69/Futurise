@@ -18,12 +18,12 @@ use Filament\Tables\Table;
 class JadwalResource extends Resource
 {
 
-    protected static ?string $navigationLabel = 'Jadwal';
+    protected static ?string $navigationLabel = 'Jadwal Acara';
     protected static ?string $modelLabel = 'Jadwal';
-    protected static ?string $pluralModelLabel = 'Jadwal';
+    protected static ?string $pluralModelLabel = 'Jadwal Acara';
     protected static ?string $model = Jadwal::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
 
     protected static ?string $recordTitleAttribute = 'judul_sesi';
 

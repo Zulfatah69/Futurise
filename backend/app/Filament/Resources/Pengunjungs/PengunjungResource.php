@@ -24,7 +24,7 @@ class PengunjungResource extends Resource
 
     protected static ?string $pluralModelLabel = 'Pengunjung';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedIdentification;
 
     protected static ?string $recordTitleAttribute = 'nama_lengkap';
 

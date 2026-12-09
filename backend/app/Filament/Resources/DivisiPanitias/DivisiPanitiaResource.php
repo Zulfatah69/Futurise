@@ -18,7 +18,7 @@ class DivisiPanitiaResource extends Resource
 {
     protected static ?string $model = DivisiPanitia::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquares2x2;
 
     protected static ?string $navigationLabel = 'Divisi Kepanitiaan';
 

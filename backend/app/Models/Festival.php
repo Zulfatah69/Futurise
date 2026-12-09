@@ -150,4 +150,24 @@ class Festival extends Model
     {
         return $this->hasMany(PengunjungFestival::class, 'festival_id');
     }
+
+    public function tagihans(): HasMany
+    {
+        return $this->hasMany(Tagihan::class, 'festival_id');
+    }
+
+    public function pembayarans(): HasMany
+    {
+        return $this->hasMany(Pembayaran::class, 'festival_id');
+    }
+
+    public function pengeluarans(): HasMany
+    {
+        return $this->hasMany(Pengeluaran::class, 'festival_id');
+    }
+
+    public function dukunganInKinds(): HasMany
+    {
+        return $this->hasMany(DukunganInKind::class, 'festival_id');
+    }
 }

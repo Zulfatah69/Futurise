@@ -7,12 +7,14 @@ use App\Http\Controllers\Api\v1\CommitteeController;
 use App\Http\Controllers\Api\v1\CommitteeTaskController;
 use App\Http\Controllers\Api\v1\DivisionController;
 use App\Http\Controllers\Api\v1\FestivalController;
+use App\Http\Controllers\Api\v1\FinanceController;
 use App\Http\Controllers\Api\v1\InstitutionController;
 use App\Http\Controllers\Api\v1\JuriController;
 use App\Http\Controllers\Api\v1\KriteriaPenilaianController;
 use App\Http\Controllers\Api\v1\LocationScheduleController;
 use App\Http\Controllers\Api\v1\ParticipantController;
 use App\Http\Controllers\Api\v1\PublicationController;
+use App\Http\Controllers\Api\v1\ReportAuditController;
 use App\Http\Controllers\Api\v1\SponsorPartnerController;
 use App\Http\Controllers\Api\v1\VisitorController;
 use App\Http\Controllers\Api\v1\WorkController;
@@ -226,6 +228,10 @@ Route::prefix('v1')->group(function () {
         Route::post('/booths/{booth}/occupants', [BoothController::class, 'allocateOccupant']);
         Route::delete('/booths/{booth}/occupants/{occupant}', [BoothController::class, 'removeOccupant']);
         Route::post('/booth-occupants/{occupant}/check-in', [BoothController::class, 'checkInOccupant']);
+        Route::get('/booths/{booth}/technical-requirements', [BoothController::class, 'indexTechnicalRequirements']);
+        Route::post('/booths/{booth}/technical-requirements', [BoothController::class, 'storeTechnicalRequirement']);
+        Route::match(['put', 'patch'], '/booths/{booth}/technical-requirements/{requirement}', [BoothController::class, 'updateTechnicalRequirement']);
+        Route::delete('/booths/{booth}/technical-requirements/{requirement}', [BoothController::class, 'destroyTechnicalRequirement']);
 
         // ── Fitur 6: Pengunjung, Check-in/out & Interaksi Karya (Dev 2) ───────
         Route::get('/visitor-registrations', [VisitorController::class, 'indexRegistrations']);
@@ -257,5 +263,32 @@ Route::prefix('v1')->group(function () {
         Route::post('/work-partnerships/{partnership}/outcomes', [WorkPartnershipController::class, 'storeOutcome']);
         Route::match(['put', 'patch'], '/work-partnerships/{partnership}/outcomes/{outcome}', [WorkPartnershipController::class, 'updateOutcome']);
         Route::delete('/work-partnerships/{partnership}/outcomes/{outcome}', [WorkPartnershipController::class, 'destroyOutcome']);
+
+        // ── Paket A: Keuangan (BR-06..08), Ekspor Laporan (UAT 12) & Audit Log (UAT 13) ─
+        Route::get('/invoices', [FinanceController::class, 'indexInvoices']);
+        Route::post('/invoices', [FinanceController::class, 'storeInvoice']);
+        Route::get('/invoices/{tagihan}', [FinanceController::class, 'showInvoice']);
+        Route::match(['put', 'patch'], '/invoices/{tagihan}', [FinanceController::class, 'updateInvoice']);
+
+        Route::get('/payments', [FinanceController::class, 'indexPayments']);
+        Route::post('/payments', [FinanceController::class, 'storePayment']);
+        Route::get('/payments/{pembayaran}', [FinanceController::class, 'showPayment']);
+        Route::post('/payments/{pembayaran}/verify', [FinanceController::class, 'verifyPayment']);
+        Route::post('/payments/{pembayaran}/reject', [FinanceController::class, 'rejectPayment']);
+        Route::post('/payments/{pembayaran}/allocate', [FinanceController::class, 'allocatePayment']);
+
+        Route::get('/expenses', [FinanceController::class, 'indexExpenses']);
+        Route::post('/expenses', [FinanceController::class, 'storeExpense']);
+        Route::match(['put', 'patch'], '/expenses/{pengeluaran}', [FinanceController::class, 'updateExpense']);
+
+        Route::get('/in-kind-supports', [FinanceController::class, 'indexInKind']);
+        Route::post('/in-kind-supports', [FinanceController::class, 'storeInKind']);
+        Route::match(['put', 'patch'], '/in-kind-supports/{support}', [FinanceController::class, 'updateInKind']);
+
+        Route::get('/festivals/{festival}/finance-summary', [FinanceController::class, 'summary']);
+
+        Route::get('/audit-logs', [ReportAuditController::class, 'indexAuditLogs']);
+        Route::get('/audit-logs/{auditLog}', [ReportAuditController::class, 'showAuditLog']);
+        Route::get('/exports/{type}', [ReportAuditController::class, 'exportCsv']);
     });
 });

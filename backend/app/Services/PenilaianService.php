@@ -13,6 +13,12 @@ use Illuminate\Support\Facades\DB;
 
 class PenilaianService
 {
+    public function __construct(
+        protected ?AuditLogService $auditLogService = null
+    ) {
+        $this->auditLogService ??= app(AuditLogService::class);
+    }
+
     /**
      * Daftar karya berstatus lolos yang ditugaskan kepada juri melalui jadwal_juri.
      */
@@ -175,6 +181,14 @@ class PenilaianService
 
             $penilaian->hitungTotalSkor();
 
+            $this->auditLogService->record(
+                $existing ? 'assessment.updated' : 'assessment.created',
+                $penilaian,
+                null,
+                $penilaian->only(['karya_id', 'juri_id', 'tahap', 'total_skor', 'status']),
+                "Penilaian karya #{$penilaian->karya_id} oleh juri #{$penilaian->juri_id} disimpan."
+            );
+
             if (($data['status'] ?? null) === 'final') {
                 return $this->finalize($penilaian);
             }
@@ -220,6 +234,14 @@ class PenilaianService
             $locked->status = 'final';
             $locked->dinilai_pada = now();
             $locked->hitungTotalSkor();
+
+            $this->auditLogService->record(
+                'assessment.finalized',
+                $locked,
+                ['status' => 'draft'],
+                $locked->only(['karya_id', 'juri_id', 'tahap', 'total_skor', 'status']),
+                "Penilaian karya #{$locked->karya_id} oleh juri #{$locked->juri_id} difinalisasi dan dikunci."
+            );
 
             return $locked->fresh(['karya', 'juri', 'detail.kriteria']);
         });

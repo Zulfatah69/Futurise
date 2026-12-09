@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Booths;
 use App\Filament\Resources\Booths\Pages\CreateBooth;
 use App\Filament\Resources\Booths\Pages\EditBooth;
 use App\Filament\Resources\Booths\Pages\ListBooths;
+use App\Filament\Resources\Booths\RelationManagers\KebutuhanTeknisRelationManager;
 use App\Filament\Resources\Booths\RelationManagers\PenghunisRelationManager;
 use App\Filament\Resources\Booths\Schemas\BoothForm;
 use App\Filament\Resources\Booths\Tables\BoothsTable;
@@ -19,13 +20,15 @@ class BoothResource extends Resource
 {
     protected static ?string $model = Booth::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBuildingStorefront;
 
     protected static ?string $recordTitleAttribute = 'kode';
 
-    protected static ?string $navigationLabel = 'Booth';
+    protected static ?string $navigationLabel = 'Booth Pameran';
     
     protected static ?string $modelLabel = 'Booth';
+
+    protected static ?string $pluralModelLabel = 'Booth Pameran';
     public static function form(Schema $schema): Schema
     {
         return BoothForm::configure($schema);
@@ -40,6 +43,7 @@ class BoothResource extends Resource
     {
         return [
             PenghunisRelationManager::class,
+            KebutuhanTeknisRelationManager::class,
         ];
     }
 
