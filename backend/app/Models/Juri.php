@@ -42,13 +42,12 @@ class Juri extends Model
             'jadwal_id'
         );
     }
-        public function jadwals(): BelongsToMany
+
+    public static function findByUser(User $user): ?self
     {
-        return $this->belongsToMany(
-            Jadwal::class,
-            'jadwal_juri',
-            'juri_id',
-            'jadwal_id'
-        );
+        return static::query()
+            ->where('email', $user->email)
+            ->where('aktif', true)
+            ->first();
     }
 }

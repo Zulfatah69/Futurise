@@ -13,14 +13,28 @@ class JuriForm
         return $schema
             ->components([
                 TextInput::make('nama_lengkap')
-                    ->required(),
+                    ->label('Nama Lengkap')
+                    ->required()
+                    ->maxLength(100),
+
                 TextInput::make('email')
-                    ->label('Email address')
+                    ->label('Alamat Email')
                     ->email()
-                    ->required(),
-                TextInput::make('institusi'),
-                TextInput::make('bidang_keahlian'),
+                    ->required()
+                    ->maxLength(100)
+                    ->unique(ignoreRecord: true),
+
+                TextInput::make('institusi')
+                    ->label('Institusi')
+                    ->maxLength(150),
+
+                TextInput::make('bidang_keahlian')
+                    ->label('Bidang Keahlian')
+                    ->maxLength(100),
+
                 Toggle::make('aktif')
+                    ->label('Aktif')
+                    ->default(true)
                     ->required(),
             ]);
     }

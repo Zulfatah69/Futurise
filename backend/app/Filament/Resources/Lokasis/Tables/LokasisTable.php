@@ -48,9 +48,10 @@ class LokasisTable
             ->filters([
                 SelectFilter::make('tipe')
                     ->options([
-                        'ruang' => 'Ruang',
-                        'area' => 'Area',
-                        'virtual' => 'Virtual',
+                        'panggung' => 'Panggung',
+                        'booth'    => 'Booth',
+                        'ruang'    => 'Ruang',
+                        'virtual'  => 'Virtual',
                     ]),
 
                 TernaryFilter::make('aktif')

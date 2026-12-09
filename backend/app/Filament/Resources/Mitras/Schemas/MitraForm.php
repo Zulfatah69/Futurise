@@ -3,12 +3,13 @@
 namespace App\Filament\Resources\Mitras\Schemas;
 
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
-use Filament\Forms\Components\KeyValue;
+
 class MitraForm
 {
     public static function configure(Schema $schema): Schema
@@ -18,38 +19,40 @@ class MitraForm
                 TextInput::make('nama')
                     ->label('Nama Mitra')
                     ->required()
-                    ->maxLength(255),
+                    ->maxLength(150),
 
                 TextInput::make('slug')
                     ->label('Slug')
                     ->required()
                     ->unique(ignoreRecord: true)
-                    ->maxLength(255),
+                    ->maxLength(150),
 
                 Select::make('jenis')
                     ->label('Jenis Mitra')
                     ->options([
-                            'media' => 'Media',
-                            'komunitas' => 'Komunitas',
-                            'kampus' => 'Kampus',
-                            'pemerintah' => 'Pemerintah',
-                            'teknologi' => 'Teknologi',
-                            'industri' => 'Industri',
-                            'lembaga_nirlaba' => 'Lembaga Nirlaba',
-                            'lainnya' => 'Lainnya',
+                        'media'           => 'Media',
+                        'komunitas'       => 'Komunitas',
+                        'kampus'          => 'Kampus',
+                        'pemerintah'      => 'Pemerintah',
+                        'teknologi'       => 'Teknologi',
+                        'industri'        => 'Industri',
+                        'lembaga_nirlaba' => 'Lembaga Nirlaba',
+                        'lainnya'         => 'Lainnya',
                     ])
-                        ->default('lainnya')
-                        ->required()
-                        ->searchable(),
+                    ->default('lainnya')
+                    ->required()
+                    ->searchable(),
 
                 Textarea::make('deskripsi')
                     ->label('Deskripsi')
                     ->rows(4)
+                    ->maxLength(500)
                     ->columnSpanFull(),
 
                 FileUpload::make('logo')
                     ->label('Logo Mitra')
                     ->image()
+                    ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'])
                     ->disk('public')
                     ->directory('mitras')
                     ->maxSize(2048),
@@ -59,7 +62,7 @@ class MitraForm
                     ->url()
                     ->maxLength(255),
 
-               KeyValue::make('media_sosial')
+                KeyValue::make('media_sosial')
                     ->label('Media Sosial')
                     ->keyLabel('Platform')
                     ->valueLabel('Username atau URL')
@@ -68,7 +71,8 @@ class MitraForm
 
                 Textarea::make('alamat')
                     ->label('Alamat')
-                    ->rows(3),
+                    ->rows(3)
+                    ->maxLength(255),
 
                 TextInput::make('kota')
                     ->label('Kota')

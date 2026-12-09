@@ -76,8 +76,8 @@ class MitrasRelationManager extends RelationManager
                 ->maxLength(100),
 
             FileUpload::make('dokumen_perjanjian')
-                ->label('Dokumen Perjanjian')
-                ->disk('public')
+                ->label('Dokumen Perjanjian (Privat)')
+                ->disk('local')
                 ->directory('perjanjian-mitra')
                 ->acceptedFileTypes(['application/pdf'])
                 ->maxSize(5120),

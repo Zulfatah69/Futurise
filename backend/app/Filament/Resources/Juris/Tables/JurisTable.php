@@ -16,15 +16,20 @@ class JurisTable
         return $table
             ->columns([
                 TextColumn::make('nama_lengkap')
-                    ->searchable(),
+                    ->label('Nama Lengkap')
+                    ->searchable()
+                    ->sortable(),
                 TextColumn::make('email')
-                    ->label('Email address')
+                    ->label('Alamat Email')
                     ->searchable(),
                 TextColumn::make('institusi')
+                    ->label('Institusi')
                     ->searchable(),
                 TextColumn::make('bidang_keahlian')
+                    ->label('Bidang Keahlian')
                     ->searchable(),
                 IconColumn::make('aktif')
+                    ->label('Aktif')
                     ->boolean(),
             ])
             ->filters([

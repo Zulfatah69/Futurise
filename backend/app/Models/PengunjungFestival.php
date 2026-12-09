@@ -33,6 +33,28 @@ class PengunjungFestival extends Model
         ];
     }
 
+    protected static function booted(): void
+    {
+        static::creating(function (PengunjungFestival $record): void {
+            if (blank($record->kode_tiket)) {
+                $record->kode_tiket = self::generateTicketCode();
+            }
+
+            if (blank($record->terdaftar_pada)) {
+                $record->terdaftar_pada = now();
+            }
+        });
+    }
+
+    public static function generateTicketCode(): string
+    {
+        do {
+            $code = 'FTR-' . strtoupper(bin2hex(random_bytes(5)));
+        } while (static::where('kode_tiket', $code)->exists());
+
+        return $code;
+    }
+
     public function pengunjung(): BelongsTo
     {
         return $this->belongsTo(Pengunjung::class, 'pengunjung_id');

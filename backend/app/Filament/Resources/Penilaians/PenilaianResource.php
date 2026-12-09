@@ -18,6 +18,10 @@ class PenilaianResource extends Resource
 {
     protected static ?string $model = Penilaian::class;
 
+    protected static ?string $navigationLabel = 'Penilaian Karya';
+    protected static ?string $modelLabel = 'Penilaian';
+    protected static ?string $pluralModelLabel = 'Penilaian Karya';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleStack;
 
     protected static ?string $recordTitleAttribute = 'id';

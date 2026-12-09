@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Sponsor extends Model
 {
@@ -33,5 +34,10 @@ class Sponsor extends Model
             'sponsor_id',
             'festival_id'
         )->withPivot('tingkat', 'urutan');
+    }
+
+    public function boothPenghunis(): HasMany
+    {
+        return $this->hasMany(BoothPenghuni::class, 'sponsor_id');
     }
 }

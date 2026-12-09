@@ -12,16 +12,21 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Validation\Rules\Unique;
 
 class PenilaianForm
 {
     public static function configure(Schema $schema): Schema
     {
         return $schema->components([
-
             Select::make('karya_id')
                 ->label('Karya yang Dinilai')
-                ->relationship('karya', 'judul')
+                ->relationship(
+                    name: 'karya',
+                    titleAttribute: 'judul',
+                    modifyQueryUsing: fn (Builder $query) => $query->where('status', 'lolos'),
+                )
                 ->searchable()
                 ->preload()
                 ->live()
@@ -29,25 +34,40 @@ class PenilaianForm
 
             Select::make('juri_id')
                 ->label('Juri')
-                ->relationship('juri', 'nama_lengkap')
+                ->relationship(
+                    name: 'juri',
+                    titleAttribute: 'nama_lengkap',
+                    modifyQueryUsing: fn (Builder $query) => $query->where('aktif', true),
+                )
                 ->searchable()
                 ->preload()
+                ->live()
                 ->required(),
 
             Select::make('tahap')
                 ->label('Tahap Penilaian')
                 ->options([
                     'seleksi' => 'Seleksi',
-                    'final' => 'Final',
+                    'final'   => 'Final',
                 ])
                 ->default('seleksi')
-                ->required(),
+                ->required()
+                ->unique(
+                    table: 'penilaian',
+                    column: 'tahap',
+                    ignoreRecord: true,
+                    modifyRuleUsing: fn (Unique $rule, Get $get) => $rule
+                        ->where('karya_id', $get('karya_id'))
+                        ->where('juri_id', $get('juri_id')),
+                )
+                ->validationMessages([
+                    'unique' => 'Juri ini sudah menilai karya tersebut pada tahap yang sama.',
+                ]),
 
             Repeater::make('detail')
                 ->label('Rincian Skor Kriteria')
                 ->relationship('detail')
                 ->schema([
-
                     Select::make('kriteria_id')
                         ->label('Kriteria Penilaian')
                         ->options(function (Get $get): array {
@@ -70,6 +90,7 @@ class PenilaianForm
                                 ->all();
                         })
                         ->searchable()
+                        ->distinct()
                         ->required(),
 
                     TextInput::make('skor')
@@ -78,27 +99,16 @@ class PenilaianForm
                         ->required()
                         ->rules([
                             function (Get $get): Closure {
-                                return function (
-                                    string $attribute,
-                                    $value,
-                                    Closure $fail
-                                ) use ($get): void {
-                                    $kriteria = KriteriaPenilaian::find(
-                                        $get('kriteria_id')
-                                    );
+                                return function (string $attribute, $value, Closure $fail) use ($get): void {
+                                    $kriteria = KriteriaPenilaian::find($get('kriteria_id'));
 
                                     if (! $kriteria) {
-                                        $fail('Pilih kriteria yang valid.');
+                                        $fail('Pilih kriteria penilaian yang valid.');
                                         return;
                                     }
 
-                                    if (
-                                        $value < $kriteria->skor_min ||
-                                        $value > $kriteria->skor_maks
-                                    ) {
-                                        $fail(
-                                            "Skor harus antara {$kriteria->skor_min} dan {$kriteria->skor_maks}."
-                                        );
+                                    if ((float) $value < (float) $kriteria->skor_min || (float) $value > (float) $kriteria->skor_maks) {
+                                        $fail("Skor harus antara {$kriteria->skor_min} dan {$kriteria->skor_maks}.");
                                     }
                                 };
                             },
@@ -106,8 +116,8 @@ class PenilaianForm
 
                     TextInput::make('komentar')
                         ->label('Komentar')
-                        ->maxLength(500),
-
+                        ->maxLength(500)
+                        ->columnSpanFull(),
                 ])
                 ->columns(2)
                 ->minItems(1)
@@ -139,7 +149,6 @@ class PenilaianForm
                 ->label('Waktu Penilaian')
                 ->disabled()
                 ->dehydrated(false),
-
         ]);
     }
 }

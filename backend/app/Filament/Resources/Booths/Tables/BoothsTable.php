@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\Booths\Tables;
 
-use App\Models\Festival;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -63,7 +62,7 @@ class BoothsTable
             ->filters([
                 SelectFilter::make('festival_id')
                     ->label('Festival')
-                    ->options(Festival::pluck('nama', 'id')),
+                    ->relationship('festival', 'nama'),
 
                 SelectFilter::make('status')
                     ->label('Status Booth')

@@ -41,16 +41,24 @@ class Penilaian extends Model
         return $this->hasMany(PenilaianDetail::class, 'penilaian_id');
     }
 
+    protected static function booted(): void
+    {
+        static::deleted(function (Penilaian $penilaian): void {
+            $penilaian->syncKaryaSkorAkhir();
+        });
+    }
+
     /**
      * Menghitung total skor berdasarkan bobot setiap kriteria.
-     * Skor setiap kriteria dinormalisasi ke rentang 0-100.
+     * Sesuai spek web §13: nilai tiap kriteria = (skor / skor_maks) * bobot,
+     * dinormalisasi ke skala 0-100 berdasarkan total bobot kriteria yang dinilai.
      */
     public function hitungTotalSkor(): void
     {
         $this->load('detail.kriteria');
 
-        $totalBobot = 0;
-        $totalNilaiBerbobot = 0;
+        $totalBobot = 0.0;
+        $totalNilaiBerbobot = 0.0;
 
         foreach ($this->detail as $detail) {
             $kriteria = $detail->kriteria;
@@ -60,17 +68,16 @@ class Penilaian extends Model
             }
 
             $bobot = (float) $kriteria->bobot;
-            $minimum = (float) $kriteria->skor_min;
             $maksimum = (float) $kriteria->skor_maks;
             $skor = (float) $detail->skor;
 
-            if ($maksimum <= $minimum || $bobot <= 0) {
+            if ($maksimum <= 0 || $bobot <= 0) {
                 continue;
             }
 
-            $nilaiNormalisasi = (($skor - $minimum) / ($maksimum - $minimum)) * 100;
+            $persentase = ($skor / $maksimum) * 100;
 
-            $totalNilaiBerbobot += $nilaiNormalisasi * $bobot;
+            $totalNilaiBerbobot += $persentase * $bobot;
             $totalBobot += $bobot;
         }
 
@@ -87,5 +94,28 @@ class Penilaian extends Model
         }
 
         $this->saveQuietly();
+        $this->syncKaryaSkorAkhir();
+    }
+
+    /**
+     * Sinkronisasi nilai rata-rata penilaian final ke kolom karya.skor_akhir.
+     */
+    public function syncKaryaSkorAkhir(): void
+    {
+        if (! $this->karya_id) {
+            return;
+        }
+
+        $rataRata = static::query()
+            ->where('karya_id', $this->karya_id)
+            ->where('status', 'final')
+            ->whereNotNull('total_skor')
+            ->avg('total_skor');
+
+        Karya::query()
+            ->whereKey($this->karya_id)
+            ->update([
+                'skor_akhir' => $rataRata !== null ? round((float) $rataRata, 2) : null,
+            ]);
     }
 }

@@ -24,7 +24,6 @@ class BoothZona extends Model
     protected function casts(): array
     {
         return [
-            'lantai' => 'integer',
             'urutan' => 'integer',
         ];
     }
@@ -37,5 +36,10 @@ class BoothZona extends Model
     public function booths(): HasMany
     {
         return $this->hasMany(Booth::class, 'zona_id');
+    }
+
+    public function kunjungans(): HasMany
+    {
+        return $this->hasMany(Kunjungan::class, 'zona_id');
     }
 }

@@ -2,7 +2,6 @@
 
 namespace App\Filament\Resources\BoothZonas\Tables;
 
-use App\Models\Festival;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -48,7 +47,7 @@ class BoothZonasTable
             ->filters([
                 SelectFilter::make('festival_id')
                     ->label('Festival')
-                    ->options(Festival::pluck('nama', 'id')),
+                    ->relationship('festival', 'nama'),
             ])
             ->recordActions([
                 EditAction::make(),

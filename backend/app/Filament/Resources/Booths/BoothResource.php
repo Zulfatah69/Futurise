@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Booths;
 use App\Filament\Resources\Booths\Pages\CreateBooth;
 use App\Filament\Resources\Booths\Pages\EditBooth;
 use App\Filament\Resources\Booths\Pages\ListBooths;
+use App\Filament\Resources\Booths\RelationManagers\PenghunisRelationManager;
 use App\Filament\Resources\Booths\Schemas\BoothForm;
 use App\Filament\Resources\Booths\Tables\BoothsTable;
 use App\Models\Booth;
@@ -38,7 +39,7 @@ class BoothResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            PenghunisRelationManager::class,
         ];
     }
 

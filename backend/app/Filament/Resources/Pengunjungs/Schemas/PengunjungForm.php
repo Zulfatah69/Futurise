@@ -43,7 +43,8 @@ class PengunjungForm
             TextInput::make('tahun_lahir')
                 ->label('Tahun Lahir')
                 ->numeric()
-                ->minValue(1900)
+                ->integer()
+                ->minValue(1901)
                 ->maxValue((int) date('Y')),
 
             TextInput::make('kota')

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\PengunjungFestivals\Schemas;
 
 use App\Models\Festival;
 use App\Models\Pengunjung;
+use App\Models\PengunjungFestival;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -36,10 +37,12 @@ class PengunjungFestivalForm
                 ->label('Festival')
                 ->options(fn () => Festival::pluck('nama', 'id'))
                 ->searchable()
+                ->live()
                 ->required(),
 
             TextInput::make('kode_tiket')
                 ->label('Kode Tiket')
+                ->default(fn () => PengunjungFestival::generateTicketCode())
                 ->required()
                 ->unique(ignoreRecord: true)
                 ->maxLength(30),

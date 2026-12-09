@@ -5,6 +5,7 @@ namespace App\Filament\Resources\PengunjungFestivals;
 use App\Filament\Resources\PengunjungFestivals\Pages\CreatePengunjungFestival;
 use App\Filament\Resources\PengunjungFestivals\Pages\EditPengunjungFestival;
 use App\Filament\Resources\PengunjungFestivals\Pages\ListPengunjungFestivals;
+use App\Filament\Resources\PengunjungFestivals\RelationManagers\KunjungansRelationManager;
 use App\Filament\Resources\PengunjungFestivals\Schemas\PengunjungFestivalForm;
 use App\Filament\Resources\PengunjungFestivals\Tables\PengunjungFestivalsTable;
 use App\Models\PengunjungFestival;
@@ -39,7 +40,7 @@ class PengunjungFestivalResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            KunjungansRelationManager::class,
         ];
     }
 

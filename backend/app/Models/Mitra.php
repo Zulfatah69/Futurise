@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Mitra extends Model
 {
@@ -50,5 +51,20 @@ class Mitra extends Model
             'dokumen_perjanjian',
             'catatan',
         ]);
+    }
+
+    public function kontaks(): HasMany
+    {
+        return $this->hasMany(MitraKontak::class, 'mitra_id')->orderByDesc('is_utama');
+    }
+
+    public function boothPenghunis(): HasMany
+    {
+        return $this->hasMany(BoothPenghuni::class, 'mitra_id');
+    }
+
+    public function karyaMitras(): HasMany
+    {
+        return $this->hasMany(KaryaMitra::class, 'mitra_id')->orderBy('urutan');
     }
 }

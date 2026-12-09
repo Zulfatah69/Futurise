@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Builder;
 
@@ -87,5 +88,66 @@ class Festival extends Model
     public function committeeAssignments(): HasMany
     {
         return $this->hasMany(PanitiaFestival::class, 'festival_id');
+    }
+
+    /**
+     * Relasi ke sponsor yang terdaftar pada festival ini.
+     */
+    public function sponsors(): BelongsToMany
+    {
+        return $this->belongsToMany(Sponsor::class, 'festival_sponsor', 'festival_id', 'sponsor_id')
+            ->withPivot(['tingkat', 'urutan'])
+            ->orderByPivot('urutan');
+    }
+
+    /**
+     * Relasi ke mitra yang terdaftar pada festival ini.
+     */
+    public function mitras(): BelongsToMany
+    {
+        return $this->belongsToMany(Mitra::class, 'festival_mitra', 'festival_id', 'mitra_id')
+            ->withPivot([
+                'peran',
+                'bentuk_kontribusi',
+                'status',
+                'tampil_publik',
+                'urutan',
+                'tanggal_mulai',
+                'tanggal_selesai',
+                'nomor_perjanjian',
+                'dokumen_perjanjian',
+                'catatan',
+            ])
+            ->orderByPivot('urutan');
+    }
+
+    public function lokasis(): HasMany
+    {
+        return $this->hasMany(Lokasi::class, 'festival_id');
+    }
+
+    public function jadwals(): HasMany
+    {
+        return $this->hasMany(Jadwal::class, 'festival_id');
+    }
+
+    public function kriteriaPenilaians(): HasMany
+    {
+        return $this->hasMany(KriteriaPenilaian::class, 'festival_id')->orderBy('urutan');
+    }
+
+    public function boothZonas(): HasMany
+    {
+        return $this->hasMany(BoothZona::class, 'festival_id')->orderBy('urutan');
+    }
+
+    public function booths(): HasMany
+    {
+        return $this->hasMany(Booth::class, 'festival_id');
+    }
+
+    public function pengunjungFestivals(): HasMany
+    {
+        return $this->hasMany(PengunjungFestival::class, 'festival_id');
     }
 }

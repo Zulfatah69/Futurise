@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Mitras;
 use App\Filament\Resources\Mitras\Pages\CreateMitra;
 use App\Filament\Resources\Mitras\Pages\EditMitra;
 use App\Filament\Resources\Mitras\Pages\ListMitras;
+use App\Filament\Resources\Mitras\RelationManagers\KontaksRelationManager;
 use App\Filament\Resources\Mitras\Schemas\MitraForm;
 use App\Filament\Resources\Mitras\Tables\MitrasTable;
 use App\Models\Mitra;
@@ -39,7 +40,7 @@ class MitraResource extends Resource
     public static function getRelations(): array
     {
         return [
-            //
+            KontaksRelationManager::class,
         ];
     }
 

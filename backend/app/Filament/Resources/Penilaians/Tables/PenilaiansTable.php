@@ -2,8 +2,7 @@
 
 namespace App\Filament\Resources\Penilaians\Tables;
 
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteBulkAction;
+use App\Models\Penilaian;
 use Filament\Actions\EditAction;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -54,7 +53,7 @@ class PenilaiansTable
                 SelectFilter::make('tahap')
                     ->options([
                         'seleksi' => 'Seleksi',
-                        'final' => 'Final',
+                        'final'   => 'Final',
                     ]),
 
                 SelectFilter::make('status')
@@ -64,12 +63,8 @@ class PenilaiansTable
                     ]),
             ])
             ->recordActions([
-                EditAction::make(),
-            ])
-            ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
-                ]),
+                EditAction::make()
+                    ->visible(fn (Penilaian $record): bool => $record->status !== 'final'),
             ]);
     }
 }

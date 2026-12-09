@@ -2,12 +2,10 @@
 
 namespace App\Filament\Resources\KriteriaPenilaians\Schemas;
 
-use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Schema;
-use Illuminate\Support\Facades\DB;
 
 class KriteriaPenilaianForm
 {
@@ -16,9 +14,9 @@ class KriteriaPenilaianForm
         return $schema->components([
             Select::make('festival_id')
                 ->label('Festival')
-                ->options(fn () => DB::table('festival')
-                    ->pluck('nama', 'id'))
+                ->relationship('festival', 'nama')
                 ->searchable()
+                ->preload()
                 ->required(),
 
             TextInput::make('nama')
@@ -35,24 +33,28 @@ class KriteriaPenilaianForm
                 ->label('Bobot (%)')
                 ->numeric()
                 ->required()
-                ->minValue(0)
+                ->minValue(0.01)
                 ->maxValue(100),
 
             TextInput::make('skor_min')
                 ->label('Skor Minimum')
                 ->numeric()
                 ->required()
-                ->default(0),
+                ->minValue(0)
+                ->default(1),
 
             TextInput::make('skor_maks')
                 ->label('Skor Maksimum')
                 ->numeric()
                 ->required()
-                ->default(100),
+                ->gt('skor_min')
+                ->default(5),
 
             TextInput::make('urutan')
                 ->label('Urutan Kriteria')
                 ->numeric()
+                ->integer()
+                ->minValue(0)
                 ->required()
                 ->default(0),
         ]);

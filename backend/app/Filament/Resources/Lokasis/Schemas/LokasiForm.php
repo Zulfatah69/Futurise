@@ -2,10 +2,9 @@
 
 namespace App\Filament\Resources\Lokasis\Schemas;
 
-use App\Models\Festival;
 use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Schema;
 
@@ -25,24 +24,27 @@ class LokasiForm
                 TextInput::make('nama')
                     ->label('Nama Lokasi')
                     ->required()
-                    ->maxLength(255),
+                    ->maxLength(100),
 
                 Select::make('tipe')
                     ->label('Tipe Lokasi')
                     ->options([
-                        'ruang' => 'Ruang',
-                        'area' => 'Area',
-                        'virtual' => 'Virtual',
+                        'panggung' => 'Panggung',
+                        'booth'    => 'Booth',
+                        'ruang'    => 'Ruang',
+                        'virtual'  => 'Virtual',
                     ])
+                    ->default('booth')
                     ->required(),
 
                 TextInput::make('gedung_area')
                     ->label('Gedung / Area')
-                    ->maxLength(255),
+                    ->maxLength(100),
 
                 TextInput::make('kapasitas')
                     ->label('Kapasitas')
                     ->numeric()
+                    ->integer()
                     ->minValue(0),
 
                 TextInput::make('url_virtual')
@@ -53,6 +55,7 @@ class LokasiForm
                 Textarea::make('keterangan')
                     ->label('Keterangan')
                     ->rows(3)
+                    ->maxLength(255)
                     ->columnSpanFull(),
 
                 Toggle::make('aktif')

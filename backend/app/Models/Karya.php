@@ -96,4 +96,29 @@ class Karya extends Model
     {
         return $this->hasOne(PublikasiKarya::class, 'karya_id')->where('kanal', 'website');
     }
+
+    public function penilaians(): HasMany
+    {
+        return $this->hasMany(Penilaian::class, 'karya_id');
+    }
+
+    public function jadwals(): HasMany
+    {
+        return $this->hasMany(Jadwal::class, 'karya_id');
+    }
+
+    public function boothPenghunis(): HasMany
+    {
+        return $this->hasMany(BoothPenghuni::class, 'karya_id');
+    }
+
+    public function interaksis(): HasMany
+    {
+        return $this->hasMany(InteraksiKarya::class, 'karya_id');
+    }
+
+    public function karyaMitras(): HasMany
+    {
+        return $this->hasMany(KaryaMitra::class, 'karya_id')->orderBy('urutan');
+    }
 }

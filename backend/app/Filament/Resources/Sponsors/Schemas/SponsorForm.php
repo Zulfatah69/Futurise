@@ -21,6 +21,7 @@ class SponsorForm
             FileUpload::make('logo')
                 ->label('Logo Sponsor')
                 ->image()
+                ->acceptedFileTypes(['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'])
                 ->disk('public')
                 ->directory('sponsors')
                 ->maxSize(2048),
