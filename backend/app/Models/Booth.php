@@ -59,4 +59,9 @@ class Booth extends Model
     {
         return $this->hasMany(BoothPenghuni::class, 'booth_id');
     }
+
+    public function kebutuhanTeknis(): HasMany
+    {
+        return $this->hasMany(KebutuhanTeknisBooth::class, 'booth_id');
+    }
 }
